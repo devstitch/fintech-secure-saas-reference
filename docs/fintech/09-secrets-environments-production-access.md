@@ -24,6 +24,15 @@ CI and pre-commit: gitleaks rules for `sk_live_`, `rk_live_`, `sk_test_`, `rk_te
 
 Boot checks: outside production the app **refuses** `sk_live_`/`rk_live_` keys and live-mode webhook events (`livemode=true`); in production it refuses test keys. Production customer data is never copied to lower environments.
 
+Implemented in `src/server/config/env.ts` (`stripeEnvIssues`) and enforced at server start by `src/instrumentation.ts`, which prints the error and exits with code 1 (FT-29). The rules:
+
+- `STRIPE_SECRET_KEY` must be a restricted key (`rk_`). A full `sk_` key is refused unless `ALLOW_FULL_SECRET_KEY=true`, a visible exception that should stay `false`.
+- `STRIPE_MODE` must match the key's mode: `live` only in production, `test` never in production.
+- `STRIPE_WEBHOOK_SECRET` must start with `whsec_`. `STRIPE_WEBHOOK_SECRET_NEXT` is set only while rotating (W13), and must also start with `whsec_` and differ from the current secret.
+- `.env.example` placeholders are refused outside development.
+- Error messages name the variable, never the value.
+- `next build` needs no configuration or secrets: env is read only when the server runs, so no key of any kind is baked into the image or the CI build.
+
 ## 3. Production access
 
 - Least privilege; MFA everywhere; individual accounts — **no shared accounts**.

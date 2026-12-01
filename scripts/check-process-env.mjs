@@ -12,6 +12,8 @@ const allow = new Set([
   path.normalize("src/client/config.ts"),
   // Edge middleware runtime mode: NODE_ENV only, read literally (frontend review F-08).
   path.normalize("src/shared/security/runtime-mode.ts"),
+  // Next.js boot hook: NEXT_RUNTIME / NEXT_PHASE only (framework flags, no secrets) — FJ2.
+  path.normalize("src/instrumentation.ts"),
   path.normalize("next.config.ts"),
   path.normalize("playwright.config.ts"),
   path.normalize("vitest.config.ts"),
