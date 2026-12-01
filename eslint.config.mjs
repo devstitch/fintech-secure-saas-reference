@@ -12,6 +12,17 @@ const compat = new FlatCompat({
   baseDirectory: __dirname,
 });
 
+/**
+ * FJ2-T4 / P2: only src/server/payments/stripe-client.ts may import the Stripe SDK.
+ * Flat config replaces a rule's options per matching block, so every block that sets
+ * no-restricted-imports must include this path too.
+ */
+const STRIPE_SDK_RESTRICTION = {
+  name: "stripe",
+  message:
+    "Only src/server/payments/stripe-client.ts may import the Stripe SDK (P2). Use getStripe() from there.",
+};
+
 /** @type {import("eslint").Linter.Config[]} */
 const config = [
   {
@@ -49,6 +60,8 @@ const config = [
       "src/client/config.ts",
       // NODE_ENV only, for the edge middleware CSP (frontend review F-08; also in check-process-env).
       "src/shared/security/runtime-mode.ts",
+      // Next.js boot hook: NEXT_RUNTIME / NEXT_PHASE framework flags only (FJ2).
+      "src/instrumentation.ts",
     ],
     rules: {
       "no-restricted-properties": [
@@ -60,6 +73,14 @@ const config = [
             "Read server config via src/server/config/env.ts; UI public env only via src/client/config.ts (R9/H2).",
         },
       ],
+    },
+  },
+  {
+    // FJ2-T4: the Stripe SDK is importable only from the server Stripe client.
+    files: ["**/*.{ts,tsx,js,jsx,mjs,cjs}"],
+    ignores: ["src/server/payments/stripe-client.ts"],
+    rules: {
+      "no-restricted-imports": ["error", { paths: [STRIPE_SDK_RESTRICTION] }],
     },
   },
   {
@@ -92,6 +113,7 @@ const config = [
       "no-restricted-imports": [
         "error",
         {
+          paths: [STRIPE_SDK_RESTRICTION],
           patterns: [
             {
               group: ["@/server", "@/server/*", "@/server/**"],
@@ -111,6 +133,7 @@ const config = [
         "error",
         {
           paths: [
+            STRIPE_SDK_RESTRICTION,
             {
               name: "@prisma/client",
               message: "Pages must not import Prisma; use src/server/queries (R14).",

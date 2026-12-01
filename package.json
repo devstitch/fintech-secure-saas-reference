@@ -2,7 +2,7 @@
   "name": "fintech-secure-saas-reference",
   "version": "0.1.0",
   "private": true,
-  "description": "FinTech Secure SaaS reference \u2014 Stripe TEST MODE only, synthetic data only.",
+  "description": "FinTech Secure SaaS reference — Stripe TEST MODE only, synthetic data only.",
   "engines": {
     "node": ">=22"
   },
@@ -46,6 +46,7 @@
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "server-only": "^0.0.1",
+    "stripe": "23.2.0",
     "zod": "^3.25.76"
   },
   "devDependencies": {

@@ -1,4 +1,14 @@
 /** Complete, valid env objects for config tests (synthetic values only). */
+
+/** Obvious dummy Stripe key (all "x"), allowed by the gitleaks rules. Never a real key. */
+export function dummyStripeKey(kind: "sk" | "rk", mode: "test" | "live"): string {
+  return [kind, mode, "x".repeat(24)].join("_");
+}
+
+/** Obvious dummy webhook signing secret (all "x"). */
+export function dummyWebhookSecret(): string {
+  return ["whsec", "x".repeat(24)].join("_");
+}
 export function keyringFor(map: Record<string, string>): string {
   return JSON.stringify(map);
 }
@@ -35,10 +45,7 @@ export function validDevEnv(overrides: Record<string, string> = {}): NodeJS.Proc
   };
 }
 
-/**
- * A production-shaped env that passes FJ1 checks. Stripe values are inert placeholders; FJ2's
- * live/test-key guard tests set their own Stripe values explicitly.
- */
+/** A production-shaped env that passes every boot check (live-mode Stripe dummies). */
 export function prodBase(overrides: Record<string, string> = {}): NodeJS.ProcessEnv {
   const key = Buffer.alloc(32, 9).toString("base64");
   return validDevEnv({
@@ -54,8 +61,10 @@ export function prodBase(overrides: Record<string, string> = {}): NodeJS.Process
     FIELD_ENCRYPTION_KEYRING: keyringFor({ v1: key }),
     AUDIT_SEARCH_HMAC_KEY: key,
     COOKIE_SECURE: "true",
-    STRIPE_SECRET_KEY: "prod-xxxxxxxxxxxxxxxxxxxxxxxx",
-    STRIPE_WEBHOOK_SECRET: "prod-xxxxxxxxxxxxxxxxxxxxxxxx",
+    // Live-mode dummies, built by concatenation so no live-looking literal sits in the repo.
+    STRIPE_SECRET_KEY: dummyStripeKey("rk", "live"),
+    STRIPE_WEBHOOK_SECRET: dummyWebhookSecret(),
+    STRIPE_MODE: "live",
     KYC_WEBHOOK_SECRET: "kyc-xxxxxxxxxxxxxxxxxxxxxxxx",
     ...overrides,
   });

@@ -11,3 +11,44 @@ id = "sf-canary-secret"
 description = "Synthetic canary secret for gitleaks red-run evidence (FT-30)"
 regex = '''SF_CANARY_SECRET_[A-Za-z0-9_-]{8,}'''
 tags = ["fintech-secure-saas", "canary"]
+
+# --- FJ2 / FT-30: Stripe credentials (docs/fintech/09 §1) -------------------------------------
+# Any real-looking Stripe secret key or webhook signing secret fails the build, live OR test:
+# test keys are still credentials for the team's Stripe account and never belong in Git.
+# Only the obvious all-"x" dummies used by tests/CI (e.g. rk_test_xxxxxxxx…) are allowed.
+
+[[rules]]
+id = "fintech-stripe-live-secret-key"
+description = "Stripe LIVE secret or restricted key"
+regex = '''\b((?:sk|rk)_live_[A-Za-z0-9]{10,})'''
+secretGroup = 1
+keywords = ["sk_live_", "rk_live_"]
+tags = ["stripe", "fintech", "live"]
+
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = ['''^(?:sk|rk)_live_x+$''']
+
+[[rules]]
+id = "fintech-stripe-test-secret-key"
+description = "Stripe TEST secret or restricted key"
+regex = '''\b((?:sk|rk)_test_[A-Za-z0-9]{10,})'''
+secretGroup = 1
+keywords = ["sk_test_", "rk_test_"]
+tags = ["stripe", "fintech", "test"]
+
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = ['''^(?:sk|rk)_test_x+$''']
+
+[[rules]]
+id = "fintech-stripe-webhook-secret"
+description = "Stripe webhook signing secret"
+regex = '''\b(whsec_[A-Za-z0-9]{10,})'''
+secretGroup = 1
+keywords = ["whsec_"]
+tags = ["stripe", "fintech", "webhook"]
+
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = ['''^whsec_x+$''']
