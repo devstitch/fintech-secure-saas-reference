@@ -42,7 +42,7 @@ All endpoints use the platform `withApi()` pipeline, error contract, strict sche
 ```ts
 CheckoutSessionReq = { planId: uuid }                       // price resolved server-side
 CustomerSearch     = { email?: email, accountId?: uuid }    // exactly one
-RefundRequest      = { paymentId: uuid, amountCents: int > 0, reasonCode: enum(duplicate,fraudulent,requested_by_customer,service_issue), note?: str(..300) }
+RefundRequest      = { invoiceId: uuid, amountCents: int > 0, reasonCode: enum(duplicate,fraudulent,requested_by_customer,service_issue), note?: str(..300) }
 CancelReq          = { reasonCode: enum(...), note?: str(..300) }
 EntitlementOverride= { state: enum(ACTIVE,SUSPENDED), reason: str(20..300), expiresAt: datetime (≤ 30 days) }
 WebhookReplay      = { reason: str(10..300) }
@@ -96,6 +96,16 @@ model AuditEvent { id String @id @default(uuid()) at DateTime @default(now()) ac
 
 No table has a column for PAN, CVC, PIN, track data or raw webhook payloads (FT-04 checks the schema).
 
+**As implemented in FJ3** (`prisma/schema.prisma` is authoritative; this sketch is kept for reading):
+
+- A "payment" is an `Invoice` row (FJ0 decision A2). `RefundRequest` references `invoiceId`; its idempotency key is `refund:<invoiceId>:<refundRequestId>`.
+- `Dispute` (A5): `id`, `accountId`, `invoiceId?`, `stripeDisputeId @unique`, `stripeChargeId`, `amountCents`, `currency`, `status`, `reason`, `createdAt`, `updatedAt`. Filled by `charge.dispute.created`; read by `GET /api/finance/disputes`.
+- Status columns are enums, not free strings: `RefundRequestStatus` (PENDING_APPROVAL, APPROVED, REJECTED, SUBMITTED, SUCCEEDED, FAILED; A6), `WebhookEventStatus` (RECEIVED, PROCESSING, PROCESSED, RETRY, DEAD, IGNORED; F06 §3), `OutboxEffectStatus` (PENDING, DONE, FAILED), `KycStatus` (F10 §1).
+- `Plan.stripePriceId` is nullable until `npm run stripe:sync-plans` sets it. Checkout refuses a plan without one.
+- Database constraints: `PaymentMethodDisplay.last4` must be exactly four digits; expiry month and year are range-checked; amounts are non-negative integer cents; currency is a lower-case ISO code; plan interval is `month` or `year`.
+- `sf_app` privileges: SELECT/INSERT/UPDATE on domain tables, **no DELETE or TRUNCATE** on accounts, plans, subscriptions, invoices, refund requests, disputes, webhook events, outbox effects or KYC checks. DELETE is allowed only on `PaymentMethodDisplay`, a display cache replaced when the card changes. `AuditEvent` is SELECT/INSERT only, plus an append-only trigger.
+- The schema guard (`npm run check:schema`, CI) reads `information_schema`. It fails on card-like column names, payload-like names, and JSON columns outside the reviewed allowlist (`Account.billingAddress`, `AuditEvent.metadata`).
+
 ## 4. Seed (synthetic)
 
-Customers `CU-A` (active), `CU-B` (past_due), `CU-C` (cancelled) with `@example.test` emails; `SUP-1`; `FIN-1`, `FIN-2` (for dual approval); `ADM-1`; plans `starter`, `pro`; Stripe objects created in **test mode** by `npm run stripe:sync-plans` and the seed script.
+Customers `CU-A` (active), `CU-B` (past_due), `CU-C` (cancelled) with `@example.test` emails; `SUP-1`; `FIN-1`, `FIN-2` (for dual approval); `ADM-1`; plans `starter` (19.00 USD/month), `pro` (49.00 USD/month). `npm run db:seed` writes our database only and refuses in production. It needs `SEED_PASSWORD` and never prints it. Stripe Products/Prices are created in **test mode** by `npm run stripe:sync-plans`, which is idempotent by `lookup_key`. Personas get Stripe customers and subscriptions through the real checkout flow (FJ6+), so no invented `cus_`/`sub_` ids are stored.

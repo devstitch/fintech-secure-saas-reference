@@ -40,14 +40,14 @@ cp .env.example .env              # then replace the REPLACE_ME / change-me valu
 npm ci
 npm run docker:up                 # Postgres 16 on :5432 (roles sf_app + sf_migrator created on first start)
 npm run db:migrate                # applies migrations as sf_migrator
+SEED_PASSWORD='<12+ chars>' npm run db:seed   # synthetic users CU-A…ADM-1 + plans (never in production)
+npm run stripe:sync-plans         # test-mode Products/Prices from our plans (needs your rk_test_ key)
 npm run dev                       # http://localhost:3000 — GET /api/health → {"status":"ok"}
 ```
 
 Arriving in later phases (the scripts exist and say so until then):
 
 ```bash
-npm run db:seed                   # FJ3: synthetic users + plans (@example.test)
-npm run stripe:sync-plans         # FJ3: creates test-mode Products/Prices
 stripe listen --forward-to localhost:3000/api/webhooks/stripe   # FJ7: copy the whsec_ into .env
 npm run evidence:collect          # FJ14: SOC 2-style evidence exports
 ```
@@ -61,6 +61,7 @@ npm run lint && npm run typecheck
 npm test                          # unit + integration
 npm run test:security             # security suite (FT-xx tests land here)
 npm run audit:verify              # audit hash-chain check
+npm run check:schema              # FT-04: no column can hold card data or a raw payload
 npm run docker:test:down
 ```
 

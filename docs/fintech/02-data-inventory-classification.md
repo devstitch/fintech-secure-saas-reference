@@ -40,6 +40,8 @@ Enforcement: request schemas reject any field resembling card data; the logger r
 | `invoice.stripeInvoiceId`, `amountDue`, `amountPaid`, `currency`, `status`, `hostedInvoiceUrl` | Financial-NPI | Plain | Self, Finance; Support: status only | Never (amounts) |
 | `payment.failureCode`, `failureMessage` | Financial-NPI | Plain (Stripe codes only) | Self (friendly text), Support, Finance | Code only |
 | `refund.stripeRefundId`, `amount`, `reasonCode`, `requestedBy`, `approvedBy` | Financial-NPI | Plain | Finance, Admin | Never (amounts) |
+| `refundRequest.note` | Financial-NPI (free text) | Plain, max 300, card-pattern guarded | Finance, Support (own requests) | Never; never in audit metadata |
+| `dispute.stripeDisputeId`, `stripeChargeId`, `amount`, `status`, `reason` | Payment-Reference / Financial-NPI | Plain | Finance | Never (amounts) |
 | `webhookEvent.stripeEventId`, `type`, `objectId`, `status`, `attempts`, `lastError` (sanitised) | Operational | Plain | Admin, Finance (read) | IDs allowed |
 | `kycCheck.providerRef`, `status`, `reasonCodes` | Identity-NPI | Plain | Self (status), Support (status), Admin/Compliance reviewer | Status only |
 | `kycCheck.documentDataEnc` | Identity-NPI (high) | Not stored by default (provider holds it); if stored, field-encrypted | Compliance reviewer only | Never |

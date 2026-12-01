@@ -609,7 +609,7 @@ Events can arrive late, twice, or out of order. Handlers:
 
 ### 7. Refunds
 
-Finance-only. Reason code required; amount ≤ captured amount; idempotency key `refund:<paymentId>:<requestId>`; **dual approval** above `REFUND_DUAL_APPROVAL_THRESHOLD_CENTS` (requester ≠ approver); step-up MFA; audit `refund_requested`, `refund_approved`, `refund_created`, `refund_succeeded`/`refund_failed`. Support can *request* a refund (creates a pending request) but cannot execute it.
+Finance-only. Reason code required; amount ≤ captured amount; idempotency key `refund:<invoiceId>:<refundRequestId>` (stable across client retries; FJ0 decision A2/A4); **dual approval** above `REFUND_DUAL_APPROVAL_THRESHOLD_CENTS` (requester ≠ approver); step-up MFA; audit `refund_requested`, `refund_approved`, `refund_created`, `refund_succeeded`/`refund_failed`. Support can *request* a refund (creates a pending request) but cannot execute it.
 
 ## F06 — Webhook Security & Reliability
 
@@ -1033,7 +1033,7 @@ All endpoints use the platform `withApi()` pipeline, error contract, strict sche
 ```ts
 CheckoutSessionReq = { planId: uuid }                       // price resolved server-side
 CustomerSearch     = { email?: email, accountId?: uuid }    // exactly one
-RefundRequest      = { paymentId: uuid, amountCents: int > 0, reasonCode: enum(duplicate,fraudulent,requested_by_customer,service_issue), note?: str(..300) }
+RefundRequest      = { invoiceId: uuid, amountCents: int > 0, reasonCode: enum(duplicate,fraudulent,requested_by_customer,service_issue), note?: str(..300) }
 CancelReq          = { reasonCode: enum(...), note?: str(..300) }
 EntitlementOverride= { state: enum(ACTIVE,SUSPENDED), reason: str(20..300), expiresAt: datetime (≤ 30 days) }
 WebhookReplay      = { reason: str(10..300) }
