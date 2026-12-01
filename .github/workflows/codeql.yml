@@ -1,0 +1,52 @@
+name: codeql
+
+on:
+  pull_request:
+  push:
+    # BackendDevelop is the working branch (no PRs), so it needs CI on push too.
+    branches: [main, BackendDevelop]
+  schedule:
+    - cron: "17 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@b56ba49b26e50535fa1e7f7db0f4f7b4bf65d80d # v3.28.10
+        with:
+          languages: javascript-typescript
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@b56ba49b26e50535fa1e7f7db0f4f7b4bf65d80d # v3.28.10
+
+      # Private repo without GHAS cannot upload to code scanning, so results are written to SARIF,
+      # gated here (F-19) and kept as a workflow artifact for review.
+      - name: Analyze
+        uses: github/codeql-action/analyze@b56ba49b26e50535fa1e7f7db0f4f7b4bf65d80d # v3.28.10
+        with:
+          upload: never
+          output: codeql-sarif
+
+      - name: Upload SARIF artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: codeql-sarif
+          path: codeql-sarif
+          if-no-files-found: error
+          retention-days: 30
+
+      # Fail on any result whose rule has security-severity >= 7.0 (high / critical).
+      - name: Fail on high-severity findings
+        run: node scripts/check-sarif.mjs codeql-sarif

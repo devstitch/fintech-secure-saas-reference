@@ -1,0 +1,215 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      # Org repos require a paid GITLEAKS_LICENSE for gitleaks-action; run the OSS CLI instead (AC-19).
+      # The tarball is verified against a pinned SHA-256 before it is unpacked or run.
+      - name: Install gitleaks (checksum-verified)
+        env:
+          GITLEAKS_VERSION: 8.24.3
+          GITLEAKS_SHA256: 9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c
+        run: |
+          TARBALL="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSLf -o "$TARBALL" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${TARBALL}"
+          echo "${GITLEAKS_SHA256}  ${TARBALL}" | sha256sum --check --strict
+          tar -xzf "$TARBALL" gitleaks
+          ./gitleaks version
+
+      # Scan every commit the PR adds (or the pushed range on main), not just the final tree,
+      # so a secret added then deleted inside the PR still fails. Config: .gitleaks.toml
+      # (default rules + canary); reviewed exceptions: .gitleaksignore (fingerprints only).
+      - name: Gitleaks (commit range)
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            RANGE="${PR_BASE}..${PR_HEAD}"
+          elif [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            RANGE="${PUSH_BEFORE}..${PUSH_AFTER}"
+          else
+            RANGE="${PUSH_AFTER}"  # first push of a branch: full history reachable from it
+          fi
+          echo "Scanning commit range: ${RANGE}"
+          ./gitleaks git . --log-opts="${RANGE}" --verbose --redact --exit-code 1
+
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: test-postgres
+          POSTGRES_DB: secureflow_fintech_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d secureflow_fintech_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # Synthetic CI values only. Stripe: TEST-mode placeholders; tests never call the real API.
+      NODE_ENV: test
+      APP_ORIGIN: http://localhost:3000
+      PORT: "3000"
+      LOG_LEVEL: info
+      TRUST_PROXY: "false"
+      POSTGRES_PASSWORD: test-postgres
+      SF_APP_PASSWORD: test-app
+      SF_MIGRATOR_PASSWORD: test-migrator
+      DATABASE_URL: postgresql://sf_app:test-app@127.0.0.1:5433/secureflow_fintech_test
+      DATABASE_MIGRATOR_URL: postgresql://sf_migrator:test-migrator@127.0.0.1:5433/secureflow_fintech_test
+      FIELD_ENCRYPTION_KEYRING: '{"v1":"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc="}'
+      FIELD_ENCRYPTION_KEY_VERSION: v1
+      AUDIT_SEARCH_HMAC_KEY: BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=
+      STAFF_IDLE_TIMEOUT_MIN: "15"
+      CUSTOMER_IDLE_TIMEOUT_MIN: "30"
+      MFA_ISSUER: SecureFlow-FinTech-CI
+      MFA_SECRET_KEY_VERSION: v1
+      COOKIE_SECURE: "false"
+      STRIPE_SECRET_KEY: rk_test_ci_placeholder_not_a_key
+      STRIPE_WEBHOOK_SECRET: whsec_ci_placeholder_not_a_secret
+      STRIPE_MODE: test
+      BILLING_GRACE_PERIOD_DAYS: "7"
+      REFUND_DUAL_APPROVAL_THRESHOLD_CENTS: "20000"
+      KYC_ADAPTER: mock
+      KYC_WEBHOOK_SECRET: ci-placeholder-kyc-secret
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup Node
+        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Init DB roles
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+          PGPASSWORD=test-postgres psql -h 127.0.0.1 -p 5433 -U postgres -d secureflow_fintech_test -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$ BEGIN
+            IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'sf_app') THEN
+              CREATE ROLE sf_app LOGIN PASSWORD 'test-app';
+            END IF;
+            IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'sf_migrator') THEN
+              CREATE ROLE sf_migrator LOGIN PASSWORD 'test-migrator';
+            END IF;
+          END $$;
+          GRANT CONNECT ON DATABASE secureflow_fintech_test TO sf_app, sf_migrator;
+          GRANT ALL PRIVILEGES ON DATABASE secureflow_fintech_test TO sf_migrator;
+          GRANT USAGE, CREATE ON SCHEMA public TO sf_migrator;
+          SQL
+
+      - name: Lint & typecheck
+        run: npm run lint && npm run typecheck
+
+      - name: Dependency audit
+        run: |
+          # Prod deps only; reviewed exceptions with expiry live in scripts/check-audit.mjs.
+          npm audit --omit=dev --json > audit-report.json || true
+          node scripts/check-audit.mjs audit-report.json
+
+      - name: Migrate
+        # Same entry point as a fresh clone: runs as sf_migrator via DATABASE_MIGRATOR_URL.
+        run: npm run db:migrate
+
+      - name: Unit + integration
+        run: npm test
+
+      - name: Security suite
+        run: npm run test:security
+
+      - name: Audit chain verify
+        run: npm run audit:verify
+
+      - name: Workflow pin checks
+        run: node scripts/check-workflow-pins.mjs
+
+      - name: Build + bundle check
+        run: npm run build && npm run check:bundle
+        env:
+          # Docker image needs standalone; Linux CI can enable it safely.
+          STANDALONE_OUTPUT: "1"
+          # next build runs with NODE_ENV=production — use non-placeholder build-only values.
+          COOKIE_SECURE: "true"
+          POSTGRES_PASSWORD: ci-postgres-password
+          SF_APP_PASSWORD: ci-app-password
+          SF_MIGRATOR_PASSWORD: ci-migrator-password
+          DATABASE_URL: postgresql://sf_app:ci-app-password@127.0.0.1:5433/secureflow_fintech_test
+          DATABASE_MIGRATOR_URL: postgresql://sf_migrator:ci-migrator-password@127.0.0.1:5433/secureflow_fintech_test
+
+      # Web component tests (test:web), seed and Playwright e2e are added back when they exist:
+      # tests/web + tests/e2e in FH1+ (UI workstream), db:seed in FJ3.
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Build image
+        run: docker build -t secureflow-fintech:ci .
+
+      - name: Setup Node
+        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # F-20: J2-T4 runs here against the image built above. It must actually run and pass;
+      # a skip (e.g. renamed test or missing env) fails this step too.
+      - name: J2-T4 image runs as non-root
+        env:
+          SECUREFLOW_IMAGE: secureflow-fintech:ci
+        run: |
+          npx vitest run --project integration tests/integration/j2-infra.test.ts \
+            -t "J2-T4" --reporter=default --reporter=json --outputFile=j2-t4.json
+          node -e '
+            const r = require("./j2-t4.json");
+            const t = r.testResults.flatMap((f) => f.assertionResults)
+              .filter((a) => a.title.startsWith("J2-T4"));
+            if (t.length !== 1 || t[0].status !== "passed") {
+              console.error("J2-T4 did not run and pass:", JSON.stringify(t.map((a) => a.status)));
+              process.exit(1);
+            }
+            console.log("J2-T4 passed against secureflow-fintech:ci");
+          '
+
+      - name: Trivy CRITICAL
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          image-ref: secureflow-fintech:ci
+          severity: CRITICAL
+          exit-code: "1"
+          ignore-unfixed: true
+          # OS and library packages (F-18). Reviewed exceptions live in .trivyignore with reason + expiry.
+          vuln-type: os,library
+          trivyignores: .trivyignore
+

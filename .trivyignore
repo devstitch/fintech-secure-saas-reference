@@ -1,0 +1,5 @@
+# Trivy exceptions (F-18). One CVE/GHSA ID per line; each needs a comment above it with
+# package, reason and an expiry date (YYYY-MM-DD). Remove entries once fixed or expired.
+# Format:
+#   # <package> — <reason>. expires: YYYY-MM-DD
+#   CVE-XXXX-NNNNN

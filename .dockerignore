@@ -1,0 +1,16 @@
+node_modules
+.git
+.next
+coverage
+dist
+.env*
+!.env.example
+*.pem
+*.key
+playwright-report
+test-results
+*.tsbuildinfo
+README.md
+docs
+.github
+agent-transcripts

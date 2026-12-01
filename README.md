@@ -31,20 +31,40 @@ The engineering mindset:
 
 One **Next.js (App Router) + TypeScript** app (UI + Route Handlers), PostgreSQL (Prisma), **Stripe** (Checkout, Billing, Customer Portal, webhooks — test mode), Zod, pino, Vitest, Playwright, Stripe CLI for local webhooks, Docker Compose, GitHub Actions. It reuses the platform patterns from the original SecureFlow reference — see [docs/00-baseline-and-scope.md](docs/00-baseline-and-scope.md).
 
-## Quick start
+## Run locally
+
+Needs Node 22+, Docker, and (from the webhook phase on) the Stripe CLI.
 
 ```bash
-cp .env.example .env              # Stripe TEST keys only — never live keys
-docker compose up -d db
+cp .env.example .env              # then replace the REPLACE_ME / change-me values; Stripe TEST keys only
 npm ci
-npx prisma migrate deploy
-npm run db:seed                   # synthetic users, plans (demo logins printed locally)
-npm run stripe:sync-plans         # creates test-mode Products/Prices
-stripe listen --forward-to localhost:3000/api/webhooks/stripe   # copy the whsec_ into .env
-npm run dev
-
-npm test · npm run test:security · npm run test:e2e
+npm run docker:up                 # Postgres 16 on :5432 (roles sf_app + sf_migrator created on first start)
+npm run db:migrate                # applies migrations as sf_migrator
+npm run dev                       # http://localhost:3000 — GET /api/health → {"status":"ok"}
 ```
+
+Arriving in later phases (the scripts exist and say so until then):
+
+```bash
+npm run db:seed                   # FJ3: synthetic users + plans (@example.test)
+npm run stripe:sync-plans         # FJ3: creates test-mode Products/Prices
+stripe listen --forward-to localhost:3000/api/webhooks/stripe   # FJ7: copy the whsec_ into .env
+npm run evidence:collect          # FJ14: SOC 2-style evidence exports
+```
+
+### Tests
+
+```bash
+npm run docker:test:up            # isolated test Postgres on :5433 (no volume)
+DATABASE_MIGRATOR_URL=postgresql://sf_migrator:test-migrator@127.0.0.1:5433/secureflow_fintech_test npm run db:migrate
+npm run lint && npm run typecheck
+npm test                          # unit + integration
+npm run test:security             # security suite (FT-xx tests land here)
+npm run audit:verify              # audit hash-chain check
+npm run docker:test:down
+```
+
+`npm run test:e2e`, `npm run test:web` and `npm run check:bundle` belong to the UI workstream and run once those suites exist.
 
 Test cards (e.g. `4242 4242 4242 4242`, decline and authentication cards) come from Stripe's testing documentation and are typed **only into Stripe Checkout**, never into our app.
 

@@ -1,0 +1,3 @@
+# Reviewed gitleaks exceptions. Each entry needs a reason comment above it.
+# Fingerprint format (exact only, never a path glob): <commit>:<file>:<rule-id>:<line>
+# No entries yet. Documented Stripe test card numbers in docs/ are handled in FJ15 (FT-28).

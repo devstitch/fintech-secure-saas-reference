@@ -14,3 +14,7 @@ evidence-exports/
 
 # Private per-person prompt packs (kept outside the repo)
 *_Prompts.md
+*.tsbuildinfo
+next-env.d.ts
+.next-build.lock
+.j1-boundary.lock

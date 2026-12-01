@@ -1,0 +1,10 @@
+name: unpinned-fixture
+on: [push]
+permissions:
+  contents: read
+jobs:
+  evil:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Evil
+        uses: some-org/some-action@main

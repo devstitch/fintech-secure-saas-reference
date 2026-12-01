@@ -1,0 +1,77 @@
+// SecureFlow FinTech — Prisma schema.
+// FJ1: platform models only (users, sessions, audit). FinTech domain models arrive in FJ3
+// (docs/fintech/14 §3). No table may hold PAN, CVC, PIN, track data or raw webhook payloads.
+// Field classes per docs/fintech/02 are noted as /// comments.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  SUPPORT
+  FINANCE
+  ADMIN
+}
+
+model User {
+  id                 String    @id @default(uuid()) /// Internal
+  email              String    @unique /// Identity-NPI, lower-cased
+  passwordHash       String /// Secret (Argon2id)
+  role               Role /// Internal
+  isActive           Boolean   @default(true) /// Internal
+  displayName        String    @default("") /// Identity-NPI (synthetic in seed)
+  mfaSecretEnc       String? /// Secret (AES-256-GCM)
+  mfaEnabledAt       DateTime? /// Internal
+  recoveryCodeHashes String[]  @default([]) /// Secret (Argon2id)
+  createdAt          DateTime  @default(now()) /// Internal
+  lastLoginAt        DateTime? /// Internal
+
+  sessions Session[]
+}
+
+model Session {
+  id             String    @id @default(uuid()) /// Internal
+  userId         String /// Internal
+  tokenHash      String    @unique /// Secret (SHA-256 of token)
+  expiresAt      DateTime /// Internal
+  lastSeenAt     DateTime /// Internal
+  mfaCompletedAt DateTime? /// Internal — null until staff MFA challenge
+  stepUpAt       DateTime? /// Internal — password+TOTP within 5 min
+  ip             String? /// Internal
+  userAgent      String? /// Internal
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Append-only, hash-chained audit trail (docs/fintech/08). sf_app has SELECT/INSERT only.
+/// actorId/accountId are plain ids, not foreign keys: the audit trail outlives the records.
+model AuditEvent {
+  id           String   @id @default(uuid())
+  at           DateTime @default(now())
+  actorType    String /// user | system | stripe_webhook | job
+  actorId      String?
+  actorRole    Role?
+  action       String /// closed catalogue in src/server/audit/actions.ts
+  resourceType String
+  resourceId   String?
+  accountId    String?
+  result       String /// success | failure | denied
+  metadata     Json /// allowlisted keys only (src/server/audit/metadata.ts)
+  ip           String?
+  requestId    String?
+  prevHash     String
+  hash         String   @unique
+
+  @@index([accountId, at])
+  @@index([actorId, at])
+  @@index([action, at])
+  @@index([at])
+}
