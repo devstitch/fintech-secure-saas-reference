@@ -63,4 +63,4 @@ Events can arrive late, twice, or out of order. Handlers:
 
 ## 7. Refunds
 
-Finance-only. Reason code required; amount ≤ captured amount; idempotency key `refund:<paymentId>:<requestId>`; **dual approval** above `REFUND_DUAL_APPROVAL_THRESHOLD_CENTS` (requester ≠ approver); step-up MFA; audit `refund_requested`, `refund_approved`, `refund_created`, `refund_succeeded`/`refund_failed`. Support can *request* a refund (creates a pending request) but cannot execute it.
+Finance-only. Reason code required; amount ≤ captured amount; idempotency key `refund:<invoiceId>:<refundRequestId>` (stable across client retries; FJ0 decision A2/A4); **dual approval** above `REFUND_DUAL_APPROVAL_THRESHOLD_CENTS` (requester ≠ approver); step-up MFA; audit `refund_requested`, `refund_approved`, `refund_created`, `refund_succeeded`/`refund_failed`. Support can *request* a refund (creates a pending request) but cannot execute it.

@@ -164,6 +164,10 @@ jobs:
         # Same entry point as a fresh clone: runs as sf_migrator via DATABASE_MIGRATOR_URL.
         run: npm run db:migrate
 
+      - name: Schema guard (FT-04)
+        # Fails if any column could hold card data or a raw webhook payload.
+        run: npm run check:schema
+
       - name: Unit + integration
         run: npm test
 

@@ -1,7 +1,7 @@
 // FinTech Secure SaaS — Prisma schema.
-// FJ1: platform models only (users, sessions, audit). FinTech domain models arrive in FJ3
-// (docs/fintech/14 §3). No table may hold PAN, CVC, PIN, track data or raw webhook payloads.
-// Field classes per docs/fintech/02 are noted as /// comments.
+// Platform models (users, sessions, audit) + FinTech domain (docs/fintech/14 §3, FJ3).
+// No table may hold PAN, CVC, PIN, track data or raw webhook payloads. The schema guard
+// (src/server/db/schema-guard.ts, FT-04) enforces it. Field classes per docs/fintech/02.
 
 generator client {
   provider = "prisma-client-js"
@@ -19,6 +19,53 @@ enum Role {
   ADMIN
 }
 
+/// Our access decision (docs/fintech/05 §1). Never set from the browser.
+enum Entitlement {
+  NONE
+  PENDING_ACTIVATION
+  ACTIVE
+  GRACE
+  SUSPENDED
+  CANCELS_AT_PERIOD_END
+  CANCELLED
+}
+
+/// Refund lifecycle on the request row (FJ0 decision A6).
+enum RefundRequestStatus {
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  SUBMITTED
+  SUCCEEDED
+  FAILED
+}
+
+/// Webhook inbox states (docs/fintech/06 §3).
+enum WebhookEventStatus {
+  RECEIVED
+  PROCESSING
+  PROCESSED
+  RETRY
+  DEAD
+  IGNORED
+}
+
+enum OutboxEffectStatus {
+  PENDING
+  DONE
+  FAILED
+}
+
+/// KYC workflow states (docs/fintech/10 §1).
+enum KycStatus {
+  NOT_STARTED
+  SUBMITTED
+  PENDING
+  APPROVED
+  FAILED
+  MANUAL_REVIEW
+}
+
 model User {
   id                 String    @id @default(uuid()) /// Internal
   email              String    @unique /// Identity-NPI, lower-cased
@@ -33,6 +80,10 @@ model User {
   lastLoginAt        DateTime? /// Internal
 
   sessions Session[]
+  account  Account? /// a CUSTOMER owns exactly one account
+
+  refundRequestsMade     RefundRequest[] @relation("RefundRequester")
+  refundRequestsApproved RefundRequest[] @relation("RefundApprover")
 }
 
 model Session {
@@ -74,4 +125,200 @@ model AuditEvent {
   @@index([actorId, at])
   @@index([action, at])
   @@index([at])
+}
+
+// ---------------------------------------------------------------------------------------------
+// FinTech domain (FJ3), docs/fintech/14 §3. Money is integer cents + ISO currency.
+// ---------------------------------------------------------------------------------------------
+
+/// A customer's billing account. Every customer-facing query is scoped by its id (F07 §3.1).
+model Account {
+  id                String       @id @default(uuid()) /// Internal
+  ownerUserId       String       @unique /// Internal
+  legalName         String /// Identity-NPI
+  billingAddress    Json? /// Financial-NPI: Finance + owner only; never logged or audited
+  stripeCustomerId  String?      @unique /// Payment-Reference (cus_)
+  entitlement       Entitlement  @default(NONE) /// Operational
+  graceUntil        DateTime? /// Operational: set on the first failed payment only (A11)
+  overrideState     Entitlement? /// Operational: admin manual override (A12)
+  overrideExpiresAt DateTime? /// Operational
+  version           Int          @default(1) /// optimistic locking
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  owner                User                  @relation(fields: [ownerUserId], references: [id])
+  subscriptions        Subscription[]
+  paymentMethodDisplay PaymentMethodDisplay?
+  invoices             Invoice[]
+  refundRequests       RefundRequest[]
+  disputes             Dispute[]
+  kycChecks            KycCheck[]
+}
+
+/// Plan catalogue. The price comes from here, never from the client (P3).
+model Plan {
+  id            String  @id @default(uuid())
+  code          String  @unique /// e.g. "starter"; the Stripe lookup_key is derived from it
+  name          String
+  /// Set by `npm run stripe:sync-plans`. Null until synced; checkout refuses an unsynced plan.
+  stripePriceId String? @unique
+  amountCents   Int
+  currency      String /// ISO 4217, lower-case (Stripe convention)
+  interval      String /// "month" | "year"
+  active        Boolean @default(true)
+
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id                   String   @id @default(uuid())
+  accountId            String
+  stripeSubscriptionId String   @unique /// Payment-Reference (sub_)
+  planId               String
+  stripeStatus         String /// Stripe's status, mapped to Entitlement by subscription-state.ts
+  cancelAtPeriodEnd    Boolean
+  currentPeriodEnd     DateTime
+  /// The Stripe object's own timestamp: older snapshots are ignored (W7, F05 §4).
+  stripeUpdatedAt      DateTime
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  account Account @relation(fields: [accountId], references: [id])
+  plan    Plan    @relation(fields: [planId], references: [id])
+
+  @@index([accountId])
+}
+
+/// Display-only card metadata FROM Stripe's API (brand, last4, expiry). Never PAN/CVC (P1).
+model PaymentMethodDisplay {
+  accountId             String   @id
+  brand                 String /// Financial-NPI
+  last4                 String /// Financial-NPI: Support sees brand + last4 only (F07)
+  expMonth              Int
+  expYear               Int
+  stripePaymentMethodId String /// Payment-Reference (pm_)
+  updatedAt             DateTime @updatedAt
+
+  account Account @relation(fields: [accountId], references: [id])
+}
+
+/// Our "payment" record (FJ0 decision A2): refunds and disputes point at an invoice.
+model Invoice {
+  id                    String   @id @default(uuid())
+  accountId             String
+  stripeInvoiceId       String   @unique /// Payment-Reference (in_)
+  stripePaymentIntentId String? /// Payment-Reference (pi_)
+  amountDueCents        Int
+  amountPaidCents       Int
+  currency              String
+  status                String /// Stripe invoice status
+  failureCode           String? /// Stripe code only, never a free-text message
+  hostedInvoiceUrl      String? /// Finance + owner only (F07)
+  periodStart           DateTime
+  periodEnd             DateTime
+  createdAt             DateTime @default(now())
+
+  account        Account         @relation(fields: [accountId], references: [id])
+  refundRequests RefundRequest[]
+  disputes       Dispute[]
+
+  @@index([accountId, createdAt])
+}
+
+/// Refund workflow (docs/fintech/05 §7, ADR-004). Requester != approver above the threshold.
+model RefundRequest {
+  id             String              @id @default(uuid())
+  accountId      String
+  invoiceId      String
+  amountCents    Int
+  reasonCode     String /// closed enum in the API schema
+  note           String? /// free text: stored here only, NEVER copied to audit (A7)
+  status         RefundRequestStatus @default(PENDING_APPROVAL)
+  requestedById  String
+  approvedById   String?
+  stripeRefundId String?             @unique /// Payment-Reference (re_)
+  /// refund:<invoiceId>:<refundRequestId>, stable across client retries (A4, P9)
+  idempotencyKey String              @unique
+  createdAt      DateTime            @default(now())
+  decidedAt      DateTime?
+
+  account     Account @relation(fields: [accountId], references: [id])
+  invoice     Invoice @relation(fields: [invoiceId], references: [id])
+  requestedBy User    @relation("RefundRequester", fields: [requestedById], references: [id])
+  approvedBy  User?   @relation("RefundApprover", fields: [approvedById], references: [id])
+
+  @@index([status, createdAt])
+  @@index([invoiceId])
+}
+
+/// Disputes surfaced to Finance (FJ0 decision A5), filled by charge.dispute.created.
+model Dispute {
+  id              String   @id @default(uuid())
+  accountId       String
+  invoiceId       String?
+  stripeDisputeId String   @unique /// Payment-Reference (dp_)
+  stripeChargeId  String /// Payment-Reference (ch_)
+  amountCents     Int
+  currency        String
+  status          String /// Stripe dispute status
+  reason          String /// Stripe reason code
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  account Account  @relation(fields: [accountId], references: [id])
+  invoice Invoice? @relation(fields: [invoiceId], references: [id])
+
+  @@index([accountId])
+}
+
+/// Webhook inbox (docs/fintech/06 §3, W3). NO payload column: the worker re-fetches the object.
+model WebhookEvent {
+  id              String             @id @default(uuid())
+  provider        String /// "stripe" | "kyc"
+  stripeEventId   String             @unique /// evt_... (or provider event id): dedupe at DB level
+  type            String
+  objectId        String
+  livemode        Boolean
+  stripeCreatedAt DateTime
+  receivedAt      DateTime           @default(now())
+  status          WebhookEventStatus @default(RECEIVED)
+  attempts        Int                @default(0)
+  nextAttemptAt   DateTime?
+  lastError       String? /// sanitised error class/code only (W14)
+  processedAt     DateTime?
+
+  outboxEffects OutboxEffect[]
+
+  @@index([status, nextAttemptAt])
+  @@index([type, receivedAt])
+}
+
+/// Side effects happen once per (event, effect), W6.
+model OutboxEffect {
+  id        String             @id @default(uuid())
+  eventId   String
+  effect    String /// e.g. "email:payment_failed"
+  status    OutboxEffectStatus @default(PENDING)
+  createdAt DateTime           @default(now())
+
+  event WebhookEvent @relation(fields: [eventId], references: [id])
+
+  @@unique([eventId, effect])
+}
+
+/// KYC prototype (docs/fintech/10). The provider holds documents; we keep ref, status, codes.
+model KycCheck {
+  id           String    @id @default(uuid())
+  accountId    String
+  providerRef  String    @unique
+  status       KycStatus @default(NOT_STARTED)
+  reasonCodes  String[]  @default([])
+  reviewerId   String?
+  decisionNote String? /// reviewer note: never copied to audit
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  account Account @relation(fields: [accountId], references: [id])
+
+  @@index([accountId])
 }
