@@ -24,6 +24,7 @@ const COMMON_PASSWORDS = new Set(
     "adminadmin12",
     "changeme1234",
     "secureflow12",
+    "fintechsaas12",
   ].map((p) => p.toLowerCase()),
 );
 

@@ -49,7 +49,7 @@ Build a SaaS subscription module where customers pay through Stripe and receive 
 4. **Financial data:** What sensitive customer information do we store? Who can access it?
 5. **GLBA:** Which nonpublic financial/customer information could need additional safeguards?
 6. **SOC 2:** Three Control → Evidence examples.
-7. **Vendors:** What does Stripe process, what stays in SecureFlow, where is the responsibility boundary?
+7. **Vendors:** What does Stripe process, what stays in FinTech Secure SaaS, where is the responsibility boundary?
 8. **Auditability:** Can we show who did what, when, and whether it succeeded — without exposing unnecessary data?
 
 ## Definition of Done

@@ -4,7 +4,7 @@
 
 ## 1. The scenario
 
-SecureFlow FinTech is a SaaS product with paid subscriptions. A **customer** creates an account, selects a plan, pays with Stripe, receives access, and views their payment/subscription status. **Support**, **Finance** and **Admin** staff view payment status and masked payment information, review subscription state and perform authorised actions. The system keeps **audit history**, **webhook history** and **clear provider boundaries**. A KYC step (mock provider) shows how identity-verification workflows are built.
+FinTech Secure SaaS is a SaaS product with paid subscriptions. A **customer** creates an account, selects a plan, pays with Stripe, receives access, and views their payment/subscription status. **Support**, **Finance** and **Admin** staff view payment status and masked payment information, review subscription state and perform authorised actions. The system keeps **audit history**, **webhook history** and **clear provider boundaries**. A KYC step (mock provider) shows how identity-verification workflows are built.
 
 ## 2. PCI DSS vocabulary
 

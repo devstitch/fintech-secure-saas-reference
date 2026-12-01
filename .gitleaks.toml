@@ -1,13 +1,13 @@
-# SecureFlow gitleaks config (AC-19).
+# FinTech Secure SaaS gitleaks config.
 # [extend] useDefault keeps the full upstream ruleset (AWS, GitHub PAT, private keys, ...);
 # the custom rule below adds a synthetic canary used only for the AC-19 red-run evidence.
-title = "secureflow"
+title = "fintech-secure-saas-reference"
 
 [extend]
 useDefault = true
 
 [[rules]]
 id = "sf-canary-secret"
-description = "SecureFlow AC-19 canary secret (synthetic only)"
+description = "Synthetic canary secret for gitleaks red-run evidence (FT-30)"
 regex = '''SF_CANARY_SECRET_[A-Za-z0-9_-]{8,}'''
-tags = ["secureflow", "canary"]
+tags = ["fintech-secure-saas", "canary"]

@@ -95,7 +95,7 @@ function buildLogger(destination?: DestinationStream, level = "info"): Logger {
   return pino(
     {
       level,
-      base: { service: "secureflow-fintech" },
+      base: { service: "fintech-secure-saas" },
       // Never attach pino-pretty (or any transport) — J6-T6.
       redact: {
         paths: [...REDACT_PATHS],
@@ -228,7 +228,7 @@ export function logRequestError(requestId: string, error: unknown): void {
 export function getProductionLoggerOptions(): pino.LoggerOptions {
   return {
     level: "info",
-    base: { service: "secureflow-fintech" },
+    base: { service: "fintech-secure-saas" },
     redact: {
       paths: [...REDACT_PATHS],
       censor: "[REDACTED]",

@@ -1,4 +1,4 @@
-// SecureFlow FinTech — Prisma schema.
+// FinTech Secure SaaS — Prisma schema.
 // FJ1: platform models only (users, sessions, audit). FinTech domain models arrive in FJ3
 // (docs/fintech/14 §3). No table may hold PAN, CVC, PIN, track data or raw webhook payloads.
 // Field classes per docs/fintech/02 are noted as /// comments.

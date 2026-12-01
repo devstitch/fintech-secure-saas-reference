@@ -1,4 +1,4 @@
-# SecureFlow FinTech — Documentation
+# FinTech Secure SaaS — Documentation
 
 > Engineering reference, not legal, compliance or audit advice. Stripe test mode and synthetic data only.
 

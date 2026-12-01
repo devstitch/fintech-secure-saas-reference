@@ -1,4 +1,4 @@
-# SecureFlow FinTech — Week 3: PCI DSS, GLBA & SOC 2 Readiness (Complete Guide)
+# FinTech Secure SaaS — Week 3: PCI DSS, GLBA & SOC 2 Readiness (Complete Guide)
 
 A SaaS subscription product built on the SecureFlow platform patterns: customers pay through Stripe-hosted Checkout, access comes only from verified webhooks, Support/Finance/Admin see only what they need, and every financial action is auditable with evidence. This guide holds the whole Week 3 specification in one file.
 
@@ -60,7 +60,7 @@ A SaaS subscription product built on the SecureFlow platform patterns: customers
 > **A learning reference implementation, not a certified or production-ready system.**
 > Stripe **test mode** only. All data is synthetic. Nothing here is legal, compliance or audit advice.
 
-SecureFlow FinTech is a SaaS subscription product built to show how a team handles **payment and sensitive financial data**:
+FinTech Secure SaaS is a SaaS subscription product built to show how a team handles **payment and sensitive financial data**:
 
 - Customers create an account, choose a plan, pay through **Stripe-hosted Checkout**, and get access only after the backend verifies payment through **signed webhooks**.
 - Support, Finance and Admin staff see only what their role needs. Card data is masked or absent, refunds are controlled, and every sensitive action is audited.
@@ -154,7 +154,7 @@ Healthcare module and PHI · direct card collection on our pages (no Stripe Elem
 ### Project layout
 
 ```
-secureflow-fintech/
+fintech-secure-saas-reference/
 ├── src/
 │   ├── middleware.ts                 # request ID, security headers, CSP (Stripe domains allowlisted)
 │   ├── app/
@@ -192,7 +192,7 @@ secureflow-fintech/
 
 ### 1. The scenario
 
-SecureFlow FinTech is a SaaS product with paid subscriptions. A **customer** creates an account, selects a plan, pays with Stripe, receives access, and views their payment/subscription status. **Support**, **Finance** and **Admin** staff view payment status and masked payment information, review subscription state and perform authorised actions. The system keeps **audit history**, **webhook history** and **clear provider boundaries**. A KYC step (mock provider) shows how identity-verification workflows are built.
+FinTech Secure SaaS is a SaaS product with paid subscriptions. A **customer** creates an account, selects a plan, pays with Stripe, receives access, and views their payment/subscription status. **Support**, **Finance** and **Admin** staff view payment status and masked payment information, review subscription state and perform authorised actions. The system keeps **audit history**, **webhook history** and **clear provider boundaries**. A KYC step (mock provider) shows how identity-verification workflows are built.
 
 ### 2. PCI DSS vocabulary
 
@@ -415,7 +415,7 @@ URLs and query strings · page titles · browser storage · client bundles · ap
 
 ```mermaid
 flowchart LR
-  subgraph OURS["SecureFlow (merchant systems)"]
+  subgraph OURS["FinTech Secure SaaS (merchant systems)"]
     UI["Pricing page<br/>(our origin, strict CSP)"]
     API["POST /api/billing/checkout-session"]
     WH["POST /api/webhooks/stripe<br/>verify · inbox"]
@@ -487,11 +487,11 @@ Allow only what Stripe's integration security guide lists for Checkout redirect 
 
 ## F04 — Vendor Boundary Map
 
-### 1. SecureFlow ↔ Stripe
+### 1. FinTech Secure SaaS ↔ Stripe
 
 ```mermaid
 flowchart LR
-  subgraph SF["SecureFlow"]
+  subgraph SF["FinTech Secure SaaS"]
     A1["Account (internal ID, email, name)"]
     A2["Plan catalogue (internal) → Stripe Price IDs"]
     A3["Stored: cus_, sub_, in_, pi_, re_, evt_ IDs · statuses · amounts · brand/last4/exp m/y"]
@@ -514,13 +514,13 @@ flowchart LR
 | Question | Answer |
 |---|---|
 | **What data goes to Stripe?** | From us: customer email and name (for receipts/invoices), internal account ID in `metadata`, plan Price ID, refund requests (charge/payment ID, amount, reason). From the customer directly: card details (PAN, expiry, CVC), billing address if collected by Checkout |
-| **What returns to SecureFlow?** | Object IDs (`cs_`, `cus_`, `sub_`, `in_`, `pi_`, `ch_`, `re_`, `evt_`), statuses, amounts, currency, period dates, failure codes, card brand/last4/expiry month-year, hosted invoice URLs |
-| **What does SecureFlow store?** | IDs, statuses, amounts, plan/entitlement state, minimal display card metadata, webhook event history (ID, type, object ID, timestamps, processing status), refunds with approvers, audit events |
-| **What does SecureFlow deliberately avoid storing?** | PAN, CVC, PIN, track data, full payment credentials, full webhook payloads, full Stripe API responses, card data in Stripe metadata |
+| **What returns to FinTech Secure SaaS?** | Object IDs (`cs_`, `cus_`, `sub_`, `in_`, `pi_`, `ch_`, `re_`, `evt_`), statuses, amounts, currency, period dates, failure codes, card brand/last4/expiry month-year, hosted invoice URLs |
+| **What does FinTech Secure SaaS store?** | IDs, statuses, amounts, plan/entitlement state, minimal display card metadata, webhook event history (ID, type, object ID, timestamps, processing status), refunds with approvers, audit events |
+| **What does FinTech Secure SaaS deliberately avoid storing?** | PAN, CVC, PIN, track data, full payment credentials, full webhook payloads, full Stripe API responses, card data in Stripe metadata |
 
 ### 3. Responsibility boundary
 
-| Area | Stripe | SecureFlow (DevStitch builds; client operates) | Client compliance |
+| Area | Stripe | FinTech Secure SaaS (DevStitch builds; client operates) | Client compliance |
 |---|---|---|---|
 | Card data collection, storage, tokenisation | ✔ (PCI DSS Level 1 service provider) | Never touches card data | Accepts provider AOC |
 | Pages that start checkout (scripts, CSP) | — | ✔ | SAQ eligibility confirmation |
@@ -546,7 +546,7 @@ Adding any vendor: checklists/vendor-review.md.
 
 ## F05 — Subscription Lifecycle & Entitlements
 
-Stripe is the billing engine; **SecureFlow decides access**. Our entitlement state is derived only from verified webhooks or server-side Stripe API reads — never from the browser.
+Stripe is the billing engine; **FinTech Secure SaaS decides access**. Our entitlement state is derived only from verified webhooks or server-side Stripe API reads — never from the browser.
 
 ### 1. Entitlement states (ours)
 
@@ -861,9 +861,9 @@ Data sent and returned, storage location/region, retention and deletion, subproc
 
 ## F11 — GLBA Safeguards Rule → Engineering Support
 
-This maps the elements of the FTC Safeguards Rule (16 CFR 314.4) to what SecureFlow FinTech provides. It **supports** a client's information security program; it is not a compliance attestation. Whether GLBA applies to the client is a legal determination.
+This maps the elements of the FTC Safeguards Rule (16 CFR 314.4) to what FinTech Secure SaaS provides. It **supports** a client's information security program; it is not a compliance attestation. Whether GLBA applies to the client is a legal determination.
 
-| Safeguards Rule element (314.4) | Engineering support in SecureFlow FinTech | Evidence |
+| Safeguards Rule element (314.4) | Engineering support in FinTech Secure SaaS | Evidence |
 |---|---|---|
 | (a) Qualified individual oversees the program | Client role; we provide reports and escalation paths | Decision log D-06 |
 | (b) Written risk assessment | Technical risk register (F13) as input | Risk register, review dates |
@@ -1272,7 +1272,7 @@ Build a SaaS subscription module where customers pay through Stripe and receive 
 4. **Financial data:** What sensitive customer information do we store? Who can access it?
 5. **GLBA:** Which nonpublic financial/customer information could need additional safeguards?
 6. **SOC 2:** Three Control → Evidence examples.
-7. **Vendors:** What does Stripe process, what stays in SecureFlow, where is the responsibility boundary?
+7. **Vendors:** What does Stripe process, what stays in FinTech Secure SaaS, where is the responsibility boundary?
 8. **Auditability:** Can we show who did what, when, and whether it succeeded — without exposing unnecessary data?
 
 ### Definition of Done
@@ -1529,7 +1529,7 @@ Clients preparing for SOC 2 (especially Type II) need evidence that controls ope
 ## `CLAUDE.md`
 
 ````markdown
-# CLAUDE.md — SecureFlow FinTech
+# CLAUDE.md — FinTech Secure SaaS
 
 ## What this repo is
 A FinTech reference: a SaaS subscription product where customers pay with Stripe (TEST
@@ -1602,7 +1602,7 @@ for architecture, quality and security and must be APPROVED before merge.
 ## `.env.example`
 
 ````bash
-# SecureFlow FinTech — example configuration (LOCAL DEVELOPMENT ONLY)
+# FinTech Secure SaaS — example configuration (LOCAL DEVELOPMENT ONLY)
 # Copy to .env and replace values. Never commit .env.
 # The app refuses to start if a LIVE Stripe key is present outside production,
 # or if any secret is missing or still equal to the placeholder below.
@@ -1612,8 +1612,8 @@ PORT=3000
 APP_ORIGIN=http://localhost:3000
 LOG_LEVEL=info
 
-DATABASE_URL=postgresql://sf_app:change-me-app@localhost:5432/secureflow_fintech
-DATABASE_MIGRATOR_URL=postgresql://sf_migrator:change-me-migrator@localhost:5432/secureflow_fintech
+DATABASE_URL=postgresql://sf_app:change-me-app@localhost:5432/fintech_secure_saas
+DATABASE_MIGRATOR_URL=postgresql://sf_migrator:change-me-migrator@localhost:5432/fintech_secure_saas
 
 # Field encryption keyring (JSON: version -> base64 32-byte key)
 FIELD_ENCRYPTION_KEYRING={"v1":"REPLACE_WITH_32_BYTE_BASE64_KEY"}
@@ -1634,7 +1634,7 @@ REFUND_DUAL_APPROVAL_THRESHOLD_CENTS=20000
 # Session / MFA
 STAFF_IDLE_TIMEOUT_MIN=15
 CUSTOMER_IDLE_TIMEOUT_MIN=30
-MFA_ISSUER=SecureFlow FinTech (local)
+MFA_ISSUER=FinTech Secure SaaS (local)
 COOKIE_SECURE=false
 
 # KYC provider (mock in this repo; real providers need a vendor review)

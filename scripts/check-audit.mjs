@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 
 /**
  * Inherited from the SecureFlow platform repo (FJ1). These exceptions were reviewed for that
- * repo; they need architecture-review re-approval for SecureFlow FinTech in the FJ1 PR.
+ * repo; they need architecture-review re-approval for FinTech Secure SaaS in the FJ1 PR.
  * @type {{ id: string; pkg: string; reason: string; expires: string }[]}
  */
 export const ALLOW = [

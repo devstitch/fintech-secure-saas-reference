@@ -1,8 +1,8 @@
 # F11 — GLBA Safeguards Rule → Engineering Support
 
-This maps the elements of the FTC Safeguards Rule (16 CFR 314.4) to what SecureFlow FinTech provides. It **supports** a client's information security program; it is not a compliance attestation. Whether GLBA applies to the client is a legal determination.
+This maps the elements of the FTC Safeguards Rule (16 CFR 314.4) to what FinTech Secure SaaS provides. It **supports** a client's information security program; it is not a compliance attestation. Whether GLBA applies to the client is a legal determination.
 
-| Safeguards Rule element (314.4) | Engineering support in SecureFlow FinTech | Evidence |
+| Safeguards Rule element (314.4) | Engineering support in FinTech Secure SaaS | Evidence |
 |---|---|---|
 | (a) Qualified individual oversees the program | Client role; we provide reports and escalation paths | Decision log D-06 |
 | (b) Written risk assessment | Technical risk register ([F13](13-risk-register.md)) as input | Risk register, review dates |

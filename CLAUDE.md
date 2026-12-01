@@ -1,4 +1,4 @@
-# CLAUDE.md — SecureFlow FinTech
+# CLAUDE.md — FinTech Secure SaaS
 
 ## What this repo is
 A FinTech reference: a SaaS subscription product where customers pay with Stripe (TEST

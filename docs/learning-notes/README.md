@@ -5,7 +5,7 @@ Each team member keeps one file named `<your-name>.md`.
 ```markdown
 # Learning Notes — <name>
 
-| Topic | What I learned (2–3 lines) | Where it shows in SecureFlow FinTech |
+| Topic | What I learned (2–3 lines) | Where it shows in FinTech Secure SaaS |
 |---|---|---|
 | PCI DSS, PAN, CHD, CDE, scope, SAQ/ROC/AOC | | |
 | Tokenization; never-store list | | |

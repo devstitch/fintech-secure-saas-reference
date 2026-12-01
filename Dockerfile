@@ -1,4 +1,4 @@
-# SecureFlow FinTech — multi-stage production image (Next.js standalone).
+# FinTech Secure SaaS — multi-stage production image (Next.js standalone).
 # Secrets are injected at runtime via env; never COPY .env into the image.
 
 FROM node:22-bookworm-slim AS deps
@@ -24,16 +24,16 @@ ENV STANDALONE_OUTPUT=1 \
     POSTGRES_PASSWORD=build-postgres-password \
     SF_APP_PASSWORD=build-app-password \
     SF_MIGRATOR_PASSWORD=build-migrator-password \
-    DATABASE_URL=postgresql://sf_app:build-app-password@127.0.0.1:5432/secureflow_fintech?sslmode=verify-full \
-    DATABASE_MIGRATOR_URL=postgresql://sf_migrator:build-migrator-password@127.0.0.1:5432/secureflow_fintech?sslmode=verify-full \
+    DATABASE_URL=postgresql://sf_app:build-app-password@127.0.0.1:5432/fintech_secure_saas?sslmode=verify-full \
+    DATABASE_MIGRATOR_URL=postgresql://sf_migrator:build-migrator-password@127.0.0.1:5432/fintech_secure_saas?sslmode=verify-full \
     FIELD_ENCRYPTION_KEY_VERSION=v1 \
     FIELD_ENCRYPTION_KEYRING='{"v1":"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc="}' \
     AUDIT_SEARCH_HMAC_KEY=CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg= \
-    STRIPE_SECRET_KEY=rk_test_build_only_not_a_key \
-    STRIPE_WEBHOOK_SECRET=whsec_build_only_not_a_secret \
+    STRIPE_SECRET_KEY=rk_test_xxxxxxxxxxxxxxxxxxxxxxxx \
+    STRIPE_WEBHOOK_SECRET=whsec_xxxxxxxxxxxxxxxxxxxxxxxx \
     STRIPE_MODE=test \
     KYC_ADAPTER=mock \
-    KYC_WEBHOOK_SECRET=build-only-kyc-secret \
+    KYC_WEBHOOK_SECRET=kyc-xxxxxxxxxxxxxxxxxxxxxxxx \
     COOKIE_SECURE=true \
     TRUST_PROXY=false
 RUN npm run build

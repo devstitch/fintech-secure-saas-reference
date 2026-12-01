@@ -1,6 +1,6 @@
 # F05 — Subscription Lifecycle & Entitlements
 
-Stripe is the billing engine; **SecureFlow decides access**. Our entitlement state is derived only from verified webhooks or server-side Stripe API reads — never from the browser.
+Stripe is the billing engine; **FinTech Secure SaaS decides access**. Our entitlement state is derived only from verified webhooks or server-side Stripe API reads — never from the browser.
 
 ## 1. Entitlement states (ours)
 

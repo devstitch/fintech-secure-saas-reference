@@ -185,7 +185,7 @@ describe("J15 CI & release gates", () => {
   it("J15-T12 J2-T4 runs in the container job and cannot pass silently", () => {
     const ci = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
     const container = ci.slice(ci.indexOf("\n  container:"));
-    expect(container).toMatch(/SECUREFLOW_IMAGE:\s*secureflow-fintech:ci/);
+    expect(container).toMatch(/APP_IMAGE:\s*fintech-secure-saas:ci/);
     expect(container).toMatch(/-t "J2-T4"/);
     expect(container).toMatch(/status !== "passed"/);
 

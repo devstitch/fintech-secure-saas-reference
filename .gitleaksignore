@@ -1,3 +1,8 @@
 # Reviewed gitleaks exceptions. Each entry needs a reason comment above it.
 # Fingerprint format (exact only, never a path glob): <commit>:<file>:<rule-id>:<line>
 # No entries yet. Documented Stripe test card numbers in docs/ are handled in FJ15 (FT-28).
+#
+# e1d4a2d (FJ1) gave the KYC webhook secret in a production-shaped TEST fixture the dummy value
+# "fj1-prod-placeholder-kyc-secret", which trips generic-api-key. It was never a credential; the
+# value was replaced with a low-entropy dummy in the next commit. Exact fingerprint only.
+e1d4a2de35d06d02ee48835f384c32ba93ec672c:tests/helpers/env-fixtures.ts:generic-api-key:59
