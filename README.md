@@ -1,0 +1,61 @@
+# SecureFlow FinTech — Payments, Subscriptions & Financial-Data Reference
+
+> **A learning reference implementation, not a certified or production-ready system.**
+> Stripe **test mode** only. All data is synthetic. Nothing here is legal, compliance or audit advice.
+
+SecureFlow FinTech is a SaaS subscription product built to show how a team handles **payment and sensitive financial data**:
+
+- Customers create an account, choose a plan, pay through **Stripe-hosted Checkout**, and get access only after the backend verifies payment through **signed webhooks**.
+- Support, Finance and Admin staff see only what their role needs. Card data is masked or absent, refunds are controlled, and every sensitive action is audited.
+- The design keeps **raw card data out of our systems**, makes webhook processing **idempotent and retry-safe**, and produces **evidence** a client could use in a PCI, GLBA or SOC 2 review.
+
+The engineering mindset:
+
+> Minimise sensitive data. Minimise access. Minimise compliance scope. Keep critical workflows deterministic and auditable. Make security controls visible and provable.
+
+## What it demonstrates
+
+| Control | Where | Proven by |
+|---|---|---|
+| Card data never enters our app (hosted Checkout, tokens only) | [fintech/03](docs/fintech/03-payment-architecture-pci-scope.md) | FT-01 – FT-04 |
+| Vendor boundary: what goes to Stripe, what returns, what we store | [fintech/04](docs/fintech/04-vendor-boundary-map.md) | Boundary map + FT-04 |
+| Verified, idempotent, retry-safe webhooks | [fintech/06](docs/fintech/06-webhook-architecture.md) | FT-05 – FT-12 |
+| Subscription state driven by the server, never by the redirect | [fintech/05](docs/fintech/05-subscription-lifecycle.md) | FT-13 – FT-16 |
+| Least-privilege roles: Customer, Support, Finance, Admin | [fintech/07](docs/fintech/07-access-control.md) | FT-17 – FT-23 |
+| Audit trail for financial and admin actions | [fintech/08](docs/fintech/08-auditability.md) | FT-24, FT-25 |
+| No payment data in logs, errors, UI or test data | [fintech/02](docs/fintech/02-data-inventory-classification.md) | FT-26 – FT-28 |
+| Secrets & environment separation, production access | [fintech/09](docs/fintech/09-secrets-environments-production-access.md) | FT-29, FT-30 |
+| SOC 2 control → evidence mapping | [fintech/12](docs/fintech/12-soc2-controls-evidence.md) | Evidence register |
+
+## Tech stack
+
+One **Next.js (App Router) + TypeScript** app (UI + Route Handlers), PostgreSQL (Prisma), **Stripe** (Checkout, Billing, Customer Portal, webhooks — test mode), Zod, pino, Vitest, Playwright, Stripe CLI for local webhooks, Docker Compose, GitHub Actions. It reuses the platform patterns from the original SecureFlow reference — see [docs/00-baseline-and-scope.md](docs/00-baseline-and-scope.md).
+
+## Quick start
+
+```bash
+cp .env.example .env              # Stripe TEST keys only — never live keys
+docker compose up -d db
+npm ci
+npx prisma migrate deploy
+npm run db:seed                   # synthetic users, plans (demo logins printed locally)
+npm run stripe:sync-plans         # creates test-mode Products/Prices
+stripe listen --forward-to localhost:3000/api/webhooks/stripe   # copy the whsec_ into .env
+npm run dev
+
+npm test · npm run test:security · npm run test:e2e
+```
+
+Test cards (e.g. `4242 4242 4242 4242`, decline and authentication cards) come from Stripe's testing documentation and are typed **only into Stripe Checkout**, never into our app.
+
+## Documentation
+
+Start at **[docs/README.md](docs/README.md)**.
+
+## Security
+
+See [SECURITY.md](SECURITY.md).
+
+## License
+
+MIT

@@ -1,0 +1,16 @@
+node_modules/
+.next/
+dist/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.anchors/
+evidence-exports/
+
+# Private per-person prompt packs (kept outside the repo)
+*_Prompts.md

@@ -1,0 +1,16 @@
+# Security-sensitive areas require architecture review.
+# Replace the team handles with your GitHub organization teams or usernames.
+
+/src/server/payments/        @your-org/architecture-reviewers
+/src/server/webhooks/        @your-org/architecture-reviewers
+/src/server/billing/         @your-org/architecture-reviewers
+/src/server/policy/          @your-org/architecture-reviewers
+/src/server/auth/            @your-org/architecture-reviewers
+/src/server/audit/           @your-org/architecture-reviewers
+/src/server/config/          @your-org/architecture-reviewers
+/src/server/evidence/        @your-org/architecture-reviewers
+/src/middleware.ts           @your-org/architecture-reviewers
+/prisma/                     @your-org/architecture-reviewers
+/.github/workflows/          @your-org/architecture-reviewers
+/tests/security/             @your-org/qa
+/docs/                       @your-org/architecture-reviewers
