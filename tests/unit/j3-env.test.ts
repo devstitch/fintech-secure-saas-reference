@@ -30,7 +30,7 @@ describe("J3 server-only config", () => {
           NODE_ENV: "production",
           COOKIE_SECURE: "true",
           DATABASE_URL:
-            "postgresql://sf_app:x@localhost:5432/secureflow?sslmode=verify-full",
+            "postgresql://sf_app:x@localhost:5432/fintech_secure_saas?sslmode=verify-full",
           FIELD_ENCRYPTION_KEYRING: '{"v1":"REPLACE_WITH_32_BYTE_BASE64_KEY"}',
         }),
       ),
@@ -65,7 +65,7 @@ describe("J3 server-only config", () => {
           FIELD_ENCRYPTION_KEYRING: keyringFor(key),
           AUDIT_SEARCH_HMAC_KEY: key,
           DATABASE_URL:
-            "postgresql://sf_app:x@localhost:5432/secureflow?sslmode=verify-full",
+            "postgresql://sf_app:x@localhost:5432/fintech_secure_saas?sslmode=verify-full",
           POSTGRES_PASSWORD: "prod-postgres-pass",
           SF_APP_PASSWORD: "prod-app-pass",
           SF_MIGRATOR_PASSWORD: "prod-migrator-pass",
@@ -84,7 +84,7 @@ describe("J3 server-only config", () => {
           FIELD_ENCRYPTION_KEYRING: keyringFor(key),
           AUDIT_SEARCH_HMAC_KEY: key,
           DATABASE_URL:
-            "postgresql://sf_app:x@localhost:5432/secureflow?sslmode=verify-full",
+            "postgresql://sf_app:x@localhost:5432/fintech_secure_saas?sslmode=verify-full",
           POSTGRES_PASSWORD: "prod-postgres-pass",
           SF_APP_PASSWORD: "prod-app-pass",
           SF_MIGRATOR_PASSWORD: "prod-migrator-pass",

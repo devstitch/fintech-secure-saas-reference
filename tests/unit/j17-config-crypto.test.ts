@@ -34,7 +34,7 @@ describe("J17 config, keyring & TLS", () => {
     expect(() =>
       loadEnv(
         prodBase({
-          DATABASE_URL: "postgresql://sf_app:x@db.example.test:5432/secureflow",
+          DATABASE_URL: "postgresql://sf_app:x@db.example.test:5432/fintech_secure_saas",
         }),
       ),
     ).toThrow(/DATABASE_URL/);

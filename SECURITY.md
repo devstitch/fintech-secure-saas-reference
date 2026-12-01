@@ -1,6 +1,6 @@
 # Security Policy
 
-SecureFlow FinTech is a **learning reference implementation** that runs against **Stripe test mode** with synthetic data. It is not a production system and must never be connected to live payment keys.
+FinTech Secure SaaS is a **learning reference implementation** that runs against **Stripe test mode** with synthetic data. It is not a production system and must never be connected to live payment keys.
 
 ## Reporting a vulnerability
 

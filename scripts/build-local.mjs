@@ -34,21 +34,21 @@ const overrides = {
   SF_APP_PASSWORD: "local-build-app",
   SF_MIGRATOR_PASSWORD: "local-build-migrator",
   DATABASE_URL:
-    "postgresql://sf_app:local-build-app@127.0.0.1:5432/secureflow_fintech?sslmode=verify-full",
+    "postgresql://sf_app:local-build-app@127.0.0.1:5432/fintech_secure_saas?sslmode=verify-full",
   DATABASE_MIGRATOR_URL:
-    "postgresql://sf_migrator:local-build-migrator@127.0.0.1:5432/secureflow_fintech?sslmode=verify-full",
+    "postgresql://sf_migrator:local-build-migrator@127.0.0.1:5432/fintech_secure_saas?sslmode=verify-full",
   FIELD_ENCRYPTION_KEY_VERSION: "v1",
   FIELD_ENCRYPTION_KEYRING: '{"v1":"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc="}',
-  MFA_ISSUER: "SecureFlow FinTech",
+  MFA_ISSUER: "FinTech Secure SaaS",
   MFA_SECRET_KEY_VERSION: "v1",
   AUDIT_SEARCH_HMAC_KEY: "CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg=",
   // Build-only dummies: nothing connects to Stripe at build time. FJ2 revisits these once the
   // production guard refuses test keys (build must not need a real key of either kind).
-  STRIPE_SECRET_KEY: "rk_test_build_only_not_a_key",
-  STRIPE_WEBHOOK_SECRET: "whsec_build_only_not_a_secret",
+  STRIPE_SECRET_KEY: "rk_test_xxxxxxxxxxxxxxxxxxxxxxxx",
+  STRIPE_WEBHOOK_SECRET: "whsec_xxxxxxxxxxxxxxxxxxxxxxxx",
   STRIPE_MODE: "test",
   KYC_ADAPTER: "mock",
-  KYC_WEBHOOK_SECRET: "build-only-kyc-secret",
+  KYC_WEBHOOK_SECRET: "kyc-xxxxxxxxxxxxxxxxxxxxxxxx",
 };
 
 const root = process.cwd();

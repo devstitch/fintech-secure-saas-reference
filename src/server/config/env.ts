@@ -112,7 +112,7 @@ const envSchema = z
     AUDIT_SEARCH_HMAC_KEY: z.string().min(1),
     STAFF_IDLE_TIMEOUT_MIN: z.coerce.number().int().positive().default(15),
     CUSTOMER_IDLE_TIMEOUT_MIN: z.coerce.number().int().positive().default(30),
-    MFA_ISSUER: z.string().min(1).default("SecureFlow FinTech"),
+    MFA_ISSUER: z.string().min(1).default("FinTech Secure SaaS"),
     MFA_SECRET_KEY_VERSION: z.string().regex(/^v\d+$/).default("v1"),
     COOKIE_SECURE: z.enum(["true", "false"]).transform((v) => v === "true"),
     TRUST_PROXY: bool("false"),

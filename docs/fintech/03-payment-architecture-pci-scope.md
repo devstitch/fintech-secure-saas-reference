@@ -6,7 +6,7 @@
 
 ```mermaid
 flowchart LR
-  subgraph OURS["SecureFlow (merchant systems)"]
+  subgraph OURS["FinTech Secure SaaS (merchant systems)"]
     UI["Pricing page<br/>(our origin, strict CSP)"]
     API["POST /api/billing/checkout-session"]
     WH["POST /api/webhooks/stripe<br/>verify · inbox"]

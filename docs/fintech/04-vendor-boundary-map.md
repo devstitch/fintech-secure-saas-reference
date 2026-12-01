@@ -1,10 +1,10 @@
 # F04 — Vendor Boundary Map
 
-## 1. SecureFlow ↔ Stripe
+## 1. FinTech Secure SaaS ↔ Stripe
 
 ```mermaid
 flowchart LR
-  subgraph SF["SecureFlow"]
+  subgraph SF["FinTech Secure SaaS"]
     A1["Account (internal ID, email, name)"]
     A2["Plan catalogue (internal) → Stripe Price IDs"]
     A3["Stored: cus_, sub_, in_, pi_, re_, evt_ IDs · statuses · amounts · brand/last4/exp m/y"]
@@ -27,13 +27,13 @@ flowchart LR
 | Question | Answer |
 |---|---|
 | **What data goes to Stripe?** | From us: customer email and name (for receipts/invoices), internal account ID in `metadata`, plan Price ID, refund requests (charge/payment ID, amount, reason). From the customer directly: card details (PAN, expiry, CVC), billing address if collected by Checkout |
-| **What returns to SecureFlow?** | Object IDs (`cs_`, `cus_`, `sub_`, `in_`, `pi_`, `ch_`, `re_`, `evt_`), statuses, amounts, currency, period dates, failure codes, card brand/last4/expiry month-year, hosted invoice URLs |
-| **What does SecureFlow store?** | IDs, statuses, amounts, plan/entitlement state, minimal display card metadata, webhook event history (ID, type, object ID, timestamps, processing status), refunds with approvers, audit events |
-| **What does SecureFlow deliberately avoid storing?** | PAN, CVC, PIN, track data, full payment credentials, full webhook payloads, full Stripe API responses, card data in Stripe metadata |
+| **What returns to FinTech Secure SaaS?** | Object IDs (`cs_`, `cus_`, `sub_`, `in_`, `pi_`, `ch_`, `re_`, `evt_`), statuses, amounts, currency, period dates, failure codes, card brand/last4/expiry month-year, hosted invoice URLs |
+| **What does FinTech Secure SaaS store?** | IDs, statuses, amounts, plan/entitlement state, minimal display card metadata, webhook event history (ID, type, object ID, timestamps, processing status), refunds with approvers, audit events |
+| **What does FinTech Secure SaaS deliberately avoid storing?** | PAN, CVC, PIN, track data, full payment credentials, full webhook payloads, full Stripe API responses, card data in Stripe metadata |
 
 ## 3. Responsibility boundary
 
-| Area | Stripe | SecureFlow (DevStitch builds; client operates) | Client compliance |
+| Area | Stripe | FinTech Secure SaaS (DevStitch builds; client operates) | Client compliance |
 |---|---|---|---|
 | Card data collection, storage, tokenisation | ✔ (PCI DSS Level 1 service provider) | Never touches card data | Accepts provider AOC |
 | Pages that start checkout (scripts, CSP) | — | ✔ | SAQ eligibility confirmation |

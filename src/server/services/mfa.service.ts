@@ -25,7 +25,7 @@ function issuer(): string {
 function makeTotp(secretBase32: string): OTPAuth.TOTP {
   return new OTPAuth.TOTP({
     issuer: issuer(),
-    label: "SecureFlow FinTech",
+    label: "FinTech Secure SaaS",
     algorithm: "SHA1",
     digits: 6,
     period: 30,

@@ -1,9 +1,9 @@
-# SecureFlow FinTech — Payments, Subscriptions & Financial-Data Reference
+# FinTech Secure SaaS — Payments, Subscriptions & Financial-Data Reference
 
 > **A learning reference implementation, not a certified or production-ready system.**
 > Stripe **test mode** only. All data is synthetic. Nothing here is legal, compliance or audit advice.
 
-SecureFlow FinTech is a SaaS subscription product built to show how a team handles **payment and sensitive financial data**:
+FinTech Secure SaaS is a SaaS subscription product built to show how a team handles **payment and sensitive financial data**:
 
 - Customers create an account, choose a plan, pay through **Stripe-hosted Checkout**, and get access only after the backend verifies payment through **signed webhooks**.
 - Support, Finance and Admin staff see only what their role needs. Card data is masked or absent, refunds are controlled, and every sensitive action is audited.
@@ -56,7 +56,7 @@ npm run evidence:collect          # FJ14: SOC 2-style evidence exports
 
 ```bash
 npm run docker:test:up            # isolated test Postgres on :5433 (no volume)
-DATABASE_MIGRATOR_URL=postgresql://sf_migrator:test-migrator@127.0.0.1:5433/secureflow_fintech_test npm run db:migrate
+DATABASE_MIGRATOR_URL=postgresql://sf_migrator:test-migrator@127.0.0.1:5433/fintech_secure_saas_test npm run db:migrate
 npm run lint && npm run typecheck
 npm test                          # unit + integration
 npm run test:security             # security suite (FT-xx tests land here)

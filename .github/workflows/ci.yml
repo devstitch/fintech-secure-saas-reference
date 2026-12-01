@@ -59,11 +59,11 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: test-postgres
-          POSTGRES_DB: secureflow_fintech_test
+          POSTGRES_DB: fintech_secure_saas_test
         ports:
           - 5433:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d secureflow_fintech_test"
+          --health-cmd "pg_isready -U postgres -d fintech_secure_saas_test"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
@@ -77,23 +77,23 @@ jobs:
       POSTGRES_PASSWORD: test-postgres
       SF_APP_PASSWORD: test-app
       SF_MIGRATOR_PASSWORD: test-migrator
-      DATABASE_URL: postgresql://sf_app:test-app@127.0.0.1:5433/secureflow_fintech_test
-      DATABASE_MIGRATOR_URL: postgresql://sf_migrator:test-migrator@127.0.0.1:5433/secureflow_fintech_test
+      DATABASE_URL: postgresql://sf_app:test-app@127.0.0.1:5433/fintech_secure_saas_test
+      DATABASE_MIGRATOR_URL: postgresql://sf_migrator:test-migrator@127.0.0.1:5433/fintech_secure_saas_test
       FIELD_ENCRYPTION_KEYRING: '{"v1":"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc="}'
       FIELD_ENCRYPTION_KEY_VERSION: v1
       AUDIT_SEARCH_HMAC_KEY: BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=
       STAFF_IDLE_TIMEOUT_MIN: "15"
       CUSTOMER_IDLE_TIMEOUT_MIN: "30"
-      MFA_ISSUER: SecureFlow-FinTech-CI
+      MFA_ISSUER: FinTech-Secure-SaaS-CI
       MFA_SECRET_KEY_VERSION: v1
       COOKIE_SECURE: "false"
-      STRIPE_SECRET_KEY: rk_test_ci_placeholder_not_a_key
-      STRIPE_WEBHOOK_SECRET: whsec_ci_placeholder_not_a_secret
+      STRIPE_SECRET_KEY: rk_test_xxxxxxxxxxxxxxxxxxxxxxxx
+      STRIPE_WEBHOOK_SECRET: whsec_xxxxxxxxxxxxxxxxxxxxxxxx
       STRIPE_MODE: test
       BILLING_GRACE_PERIOD_DAYS: "7"
       REFUND_DUAL_APPROVAL_THRESHOLD_CENTS: "20000"
       KYC_ADAPTER: mock
-      KYC_WEBHOOK_SECRET: ci-placeholder-kyc-secret
+      KYC_WEBHOOK_SECRET: kyc-xxxxxxxxxxxxxxxxxxxxxxxx
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -110,7 +110,7 @@ jobs:
       - name: Init DB roles
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
-          PGPASSWORD=test-postgres psql -h 127.0.0.1 -p 5433 -U postgres -d secureflow_fintech_test -v ON_ERROR_STOP=1 <<'SQL'
+          PGPASSWORD=test-postgres psql -h 127.0.0.1 -p 5433 -U postgres -d fintech_secure_saas_test -v ON_ERROR_STOP=1 <<'SQL'
           DO $$ BEGIN
             IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'sf_app') THEN
               CREATE ROLE sf_app LOGIN PASSWORD 'test-app';
@@ -119,8 +119,8 @@ jobs:
               CREATE ROLE sf_migrator LOGIN PASSWORD 'test-migrator';
             END IF;
           END $$;
-          GRANT CONNECT ON DATABASE secureflow_fintech_test TO sf_app, sf_migrator;
-          GRANT ALL PRIVILEGES ON DATABASE secureflow_fintech_test TO sf_migrator;
+          GRANT CONNECT ON DATABASE fintech_secure_saas_test TO sf_app, sf_migrator;
+          GRANT ALL PRIVILEGES ON DATABASE fintech_secure_saas_test TO sf_migrator;
           GRANT USAGE, CREATE ON SCHEMA public TO sf_migrator;
           SQL
 
@@ -159,8 +159,8 @@ jobs:
           POSTGRES_PASSWORD: ci-postgres-password
           SF_APP_PASSWORD: ci-app-password
           SF_MIGRATOR_PASSWORD: ci-migrator-password
-          DATABASE_URL: postgresql://sf_app:ci-app-password@127.0.0.1:5433/secureflow_fintech_test
-          DATABASE_MIGRATOR_URL: postgresql://sf_migrator:ci-migrator-password@127.0.0.1:5433/secureflow_fintech_test
+          DATABASE_URL: postgresql://sf_app:ci-app-password@127.0.0.1:5433/fintech_secure_saas_test
+          DATABASE_MIGRATOR_URL: postgresql://sf_migrator:ci-migrator-password@127.0.0.1:5433/fintech_secure_saas_test
 
       # Web component tests (test:web), seed and Playwright e2e are added back when they exist:
       # tests/web + tests/e2e in FH1+ (UI workstream), db:seed in FJ3.
@@ -172,7 +172,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Build image
-        run: docker build -t secureflow-fintech:ci .
+        run: docker build -t fintech-secure-saas:ci .
 
       - name: Setup Node
         uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
@@ -187,7 +187,7 @@ jobs:
       # a skip (e.g. renamed test or missing env) fails this step too.
       - name: J2-T4 image runs as non-root
         env:
-          SECUREFLOW_IMAGE: secureflow-fintech:ci
+          APP_IMAGE: fintech-secure-saas:ci
         run: |
           npx vitest run --project integration tests/integration/j2-infra.test.ts \
             -t "J2-T4" --reporter=default --reporter=json --outputFile=j2-t4.json
@@ -199,13 +199,13 @@ jobs:
               console.error("J2-T4 did not run and pass:", JSON.stringify(t.map((a) => a.status)));
               process.exit(1);
             }
-            console.log("J2-T4 passed against secureflow-fintech:ci");
+            console.log("J2-T4 passed against fintech-secure-saas:ci");
           '
 
       - name: Trivy CRITICAL
         uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         with:
-          image-ref: secureflow-fintech:ci
+          image-ref: fintech-secure-saas:ci
           severity: CRITICAL
           exit-code: "1"
           ignore-unfixed: true

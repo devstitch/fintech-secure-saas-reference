@@ -35,7 +35,7 @@ Healthcare module and PHI · direct card collection on our pages (no Stripe Elem
 ## Project layout
 
 ```
-secureflow-fintech/
+fintech-secure-saas-reference/
 ├── src/
 │   ├── middleware.ts                 # request ID, security headers, CSP (Stripe domains allowlisted)
 │   ├── app/

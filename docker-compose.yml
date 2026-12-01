@@ -1,6 +1,6 @@
 # Local stack: Postgres (+ the app image). Credentials come from .env — never hard-code secrets.
 # Stripe is NOT a container: use the Stripe CLI (`stripe listen`) for local webhooks.
-name: secureflow-fintech
+name: fintech-secure-saas
 
 services:
   db:
@@ -9,7 +9,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: secureflow_fintech
+      POSTGRES_DB: fintech_secure_saas
       SF_APP_PASSWORD: ${SF_APP_PASSWORD}
       SF_MIGRATOR_PASSWORD: ${SF_MIGRATOR_PASSWORD}
     ports:
@@ -18,7 +18,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d secureflow_fintech"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d fintech_secure_saas"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -34,7 +34,7 @@ services:
         condition: service_healthy
     env_file: .env
     environment:
-      DATABASE_URL: postgresql://sf_app:${SF_APP_PASSWORD}@db:5432/secureflow_fintech
+      DATABASE_URL: postgresql://sf_app:${SF_APP_PASSWORD}@db:5432/fintech_secure_saas
     ports:
       - "3000:3000"
 

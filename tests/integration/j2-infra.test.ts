@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, "../..");
 
 const testDatabaseUrl =
   process.env.TEST_DATABASE_URL ??
-  "postgresql://sf_app:test-app@127.0.0.1:5433/secureflow_fintech_test";
+  "postgresql://sf_app:test-app@127.0.0.1:5433/fintech_secure_saas_test";
 
 describe("J2 local infrastructure", () => {
   it(
@@ -36,9 +36,9 @@ describe("J2 local infrastructure", () => {
   });
 
   // The image is built in the CI `container` job, which runs this test with
-  // SECUREFLOW_IMAGE=secureflow:ci. Without the env var the test is reported as *skipped*
+  // APP_IMAGE=fintech-secure-saas:ci. Without the env var the test is reported as *skipped*
   // (never a silent pass); with it, a missing image or failed inspect fails the test (F-20).
-  const image = process.env.SECUREFLOW_IMAGE;
+  const image = process.env.APP_IMAGE;
   it.skipIf(!image)(
     "J2-T4 built image runs as non-root (record the docker inspect result)",
     () => {

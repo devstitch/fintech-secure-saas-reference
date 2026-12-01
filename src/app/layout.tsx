@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 // Minimal root layout from FJ1. The UI workstream (FH1) owns the real shell, fonts and styles.
 export const metadata: Metadata = {
-  title: "SecureFlow FinTech",
+  title: "FinTech Secure SaaS",
   robots: { index: false, follow: false },
 };
 
