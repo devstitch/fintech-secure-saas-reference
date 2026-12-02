@@ -171,6 +171,9 @@ jobs:
       - name: Unit + integration
         run: npm test
 
+      - name: Policy branch coverage 100% (FJ4-T5)
+        run: npm run test:coverage:policy
+
       - name: Security suite
         run: npm run test:security
 

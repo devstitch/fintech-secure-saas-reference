@@ -23,6 +23,7 @@ export const AUDIT_METADATA_KEYS = [
   "queryHmac", // customer_lookup: HMAC of the search term, never the term
   "resultCount",
   "attempt",
+  "attemptedAction", // access_denied: the policy action that was refused, e.g. "refund:approve"
   "route", // access_denied safety net: route template, never a concrete URL
   "method",
   "errorCode",

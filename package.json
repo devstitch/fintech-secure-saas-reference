@@ -19,6 +19,7 @@
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "test:security": "vitest run --project security",
+    "test:coverage:policy": "vitest run --project unit tests/unit/fj4-policy-dto.test.ts --coverage",
     "test:web": "vitest run --project web",
     "test:e2e": "playwright test",
     "db:migrate": "node scripts/db-migrate.mjs",

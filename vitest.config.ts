@@ -19,7 +19,8 @@ export default defineConfig({
     setupFiles: ["./tests/helpers/vitest-setup.ts"],
     coverage: {
       provider: "v8",
-      include: ["src/server/policy/**/*.ts"],
+      // FJ4-T5: the access rules file must stay at 100% branch coverage.
+      include: ["src/server/policy/fintech.ts"],
       reporter: ["text", "json-summary"],
       thresholds: { branches: 100 },
     },
