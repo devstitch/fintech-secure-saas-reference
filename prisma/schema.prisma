@@ -322,3 +322,17 @@ model KycCheck {
 
   @@index([accountId])
 }
+
+/// Refund anomaly alerts (FJ12 build step 4): more than N refunds or X cents approved by one
+/// approver in one UTC day. One row per (approver, day, kind); Finance/Admin review them.
+model RefundAlert {
+  id         String   @id @default(uuid())
+  approverId String
+  day        String /// YYYY-MM-DD (UTC)
+  kind       String /// "count" | "amount"
+  count      Int
+  totalCents Int
+  createdAt  DateTime @default(now())
+
+  @@unique([approverId, day, kind])
+}

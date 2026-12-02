@@ -8,6 +8,7 @@ import {
   handleInvoicePaid,
   handleInvoicePaymentFailed,
 } from "./billing";
+import { handleChargeRefunded, handleRefundUpdated } from "./refunds";
 import { handleSubscriptionEvent } from "./subscription";
 
 export type { ClaimedEvent, Handler } from "./common";
@@ -22,4 +23,6 @@ export const HANDLERS: ReadonlyMap<string, Handler> = new Map<string, Handler>([
   ["invoice.payment_failed", handleInvoicePaymentFailed],
   ["invoice.payment_action_required", handleInvoiceActionRequired],
   ["charge.dispute.created", handleDisputeCreated],
+  ["charge.refunded", handleChargeRefunded],
+  ["refund.updated", handleRefundUpdated],
 ]);

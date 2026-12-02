@@ -13,7 +13,7 @@ import { createStripeClientForTests, resetStripeClientForTests, setStripeClientF
  */
 type Obj = Record<string, unknown> & { id: string; object: string };
 export type FakeCall = { method: string; path: string; form: Record<string, string>; query: Record<string, string[]>; idempotencyKey: string | null };
-type Failure = { match: RegExp; kind: "network" | number; code?: string };
+type Failure = { match: RegExp; kind: "network" | "lost" | number; code?: string };
 
 export class FakeStripe {
   objects = new Map<string, Obj>();
@@ -46,7 +46,8 @@ export class FakeStripe {
     if (!o) throw new Error(`fake stripe: no object ${id}`);
     return o as T;
   }
-  failNext(match: RegExp, kind: "network" | number = 500, code?: string): void {
+  /** "network": fail before Stripe sees it; "lost": Stripe applies it, the response never arrives. */
+  failNext(match: RegExp, kind: "network" | "lost" | number = 500, code?: string): void {
     this.failures.push({ match, kind, code });
   }
   writes(path?: RegExp): FakeCall[] {
@@ -108,10 +109,12 @@ export class FakeStripe {
     this.calls.push({ method, path, form, query, idempotencyKey });
 
     const failIdx = this.failures.findIndex((f) => f.match.test(`${method} ${path}`));
+    let lose = false;
     if (failIdx >= 0) {
       const [f] = this.failures.splice(failIdx, 1);
       if (f!.kind === "network") throw new TypeError("fetch failed (fake network error)");
-      return this.err(f!.kind, "injected failure", f!.code);
+      if (f!.kind === "lost") lose = true;
+      else return this.err(f!.kind, "injected failure", f!.code);
     }
 
     const replayKey = idempotencyKey && method !== "GET" ? `${method} ${path} ${idempotencyKey}` : null;
@@ -121,6 +124,7 @@ export class FakeStripe {
     }
     const [status, body] = this.handle(method, path, form, query);
     if (replayKey && status < 500) this.idem.set(replayKey, { status, body });
+    if (lose) throw new TypeError("fetch failed (fake: response lost after Stripe applied the request)");
     return status >= 400 ? this.err(status, String((body as { message?: string })?.message ?? "error"), (body as { code?: string })?.code) : this.json(status, body);
   }
 
@@ -184,6 +188,11 @@ export class FakeStripe {
       case "POST refunds": {
         const refund = this.put({ id: this.id("re"), object: "refund", amount: Number(form.amount), payment_intent: form.payment_intent ?? null, charge: form.charge ?? null, reason: form.reason ?? null, status: "pending", metadata: this.meta(form), created: now });
         return [200, refund];
+      }
+      case "GET refunds": {
+        const charge = query.charge?.[0];
+        const data = [...this.objects.values()].filter((o) => o.object === "refund" && (!charge || o.charge === charge));
+        return [200, { object: "list", data, has_more: false, url: "/v1/refunds" }];
       }
       case "GET events":
         return [200, this.listEvents(query)];
