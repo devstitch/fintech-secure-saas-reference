@@ -8,6 +8,7 @@ import {
   handleInvoicePaid,
   handleInvoicePaymentFailed,
 } from "./billing";
+import { handleKycCompleted } from "@/server/kyc/workflow";
 import { handleChargeRefunded, handleRefundUpdated } from "./refunds";
 import { handleSubscriptionEvent } from "./subscription";
 
@@ -25,4 +26,5 @@ export const HANDLERS: ReadonlyMap<string, Handler> = new Map<string, Handler>([
   ["charge.dispute.created", handleDisputeCreated],
   ["charge.refunded", handleChargeRefunded],
   ["refund.updated", handleRefundUpdated],
+  ["kyc.verification.completed", handleKycCompleted],
 ]);

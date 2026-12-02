@@ -14,3 +14,4 @@ export {
 export { CustomerSearch, FinancePaymentsQuery, ReconciliationReq, type CustomerSearchInput, type FinancePaymentsQueryInput, type ReconciliationReqInput } from "./staff";
 export { REFUND_REASONS, REFUND_REJECT_REASONS, RefundRejectBody, RefundRequestBody, type RefundRejectBodyInput, type RefundRequestBodyInput } from "./refunds";
 export { AuditQuery, WebhookHistoryQuery, WebhookRecover, WebhookReplay, type AuditQueryInput, type WebhookHistoryQueryInput, type WebhookRecoverInput, type WebhookReplayInput } from "./ops";
+export { KYC_DECISION_REASONS, KycDecision, type KycDecisionInput } from "./kyc";

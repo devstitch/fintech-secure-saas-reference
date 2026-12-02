@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { GET as meGet } from "@/app/api/me/route";
 import { PATCH as patchUser } from "@/app/api/admin/users/[id]/route";
@@ -22,7 +23,7 @@ const patch = (id: string, body: unknown, cookie: string) =>
   });
 
 async function freshStaff(role: "SUPPORT" | "FINANCE" | "ADMIN", tag: string) {
-  const email = `${tag}-${Date.now()}@sec.example.test`;
+  const email = `${tag}-${randomUUID().slice(0, 8)}@sec.example.test`;
   return (await ensureUser(fx.prisma, { email, role })).user;
 }
 

@@ -50,7 +50,7 @@ describe("FT-04 no card data in schema or Stripe metadata", () => {
           },
         },
       });
-      const email = `ft04-${Date.now()}@sec.example.test`;
+      const email = `ft04-${Math.random().toString(36).slice(2, 10)}@sec.example.test`;
       const { user, password } = await ensureUser(db, { email, role: "CUSTOMER" });
       await db.account.create({ data: { ownerUserId: user.id, legalName: "FT-04 Synthetic" } });
       const { cookie } = await loginAs(email, password);
