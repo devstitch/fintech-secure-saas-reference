@@ -26,6 +26,7 @@
     "db:seed": "npx tsx --conditions=react-server prisma/seed.ts",
     "db:generate": "prisma generate",
     "stripe:sync-plans": "npx tsx --conditions=react-server scripts/stripe-sync-plans.ts",
+    "worker:webhooks": "npx tsx --conditions=react-server scripts/worker-webhooks.ts",
     "audit:verify": "npx tsx --conditions=react-server scripts/audit-verify.ts",
     "audit:anchor": "npx tsx --conditions=react-server scripts/audit-anchor.ts",
     "check:schema": "npx tsx --conditions=react-server scripts/check-schema.ts",

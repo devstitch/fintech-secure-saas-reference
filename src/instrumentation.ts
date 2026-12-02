@@ -6,7 +6,7 @@
  * secret, etc. make `next start` print the ConfigError and exit with code 1. The error names
  * the variable, never the value.
  *
- * ADR-006 adds the in-process webhook/job poller here (FJ8/FJ9).
+ * ADR-006: then starts the in-process webhook/outbox/job poller (src/server/webhooks/scheduler.ts).
  */
 export async function register(): Promise<void> {
   // The import must sit inside this literal check so Next drops it from the edge bundle.
@@ -15,5 +15,9 @@ export async function register(): Promise<void> {
     if (process.env.NEXT_PHASE === "phase-production-build") return;
     const { bootOrExit } = await import("@/server/config/boot");
     bootOrExit();
+    // ADR-006: in-process webhook/outbox/job poller (never in tests or during the build).
+    const { startPoller } = await import("@/server/webhooks/scheduler");
+    await import("@/server/jobs/register");
+    startPoller();
   }
 }

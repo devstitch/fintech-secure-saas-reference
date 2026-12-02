@@ -6,6 +6,7 @@ import { prisma } from "@/server/db/prisma";
 import { InvalidSignatureError } from "@/server/http/errors";
 import { getLogger } from "@/server/logging";
 import { recordStripeEvent, type InboxResult } from "./inbox";
+import { scheduleProcessing } from "./scheduler";
 import { verifyStripeEvent, WebhookVerificationError } from "./verify";
 
 /**
@@ -48,6 +49,7 @@ export async function receiveStripeWebhook(
   }
 
   const result = await recordStripeEvent(event);
+  if (result.outcome === "recorded") await scheduleProcessing();
   log.info({ type: "webhook", eventId: event.id, eventType: event.type, outcome: result.outcome, latencyMs: Date.now() - started, requestId: meta.requestId }, "webhook recorded");
   return { ...result, eventId: event.id };
 }
