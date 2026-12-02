@@ -57,6 +57,12 @@ export type WithApiOptions<
    * forget either. Per-resource checks still run in the service.
    */
   action?: Action;
+  /**
+   * Provider webhook mode (FJ7, W12): no session auth and no Origin check — the handler MUST
+   * verify the provider signature on `rawBody` before doing anything else. Body limits and the
+   * per-IP "webhook" rate limit still apply. The body is never JSON-parsed by the pipeline.
+   */
+  webhook?: boolean;
   /** Optional explicit route template; otherwise UUIDs in the path become `[id]`. */
   route?: string;
 };
@@ -72,6 +78,8 @@ export type ApiContext<
   params: TParams extends z.ZodTypeAny ? z.infer<TParams> : Record<string, string>;
   query: TQuery extends z.ZodTypeAny ? z.infer<TQuery> : Record<string, string>;
   body: TBody extends z.ZodTypeAny ? z.infer<TBody> : unknown;
+  /** Webhook mode only: the exact request body, unparsed (signature input). */
+  rawBody: string;
 };
 
 /** Matches Next.js App Router Route Handler context (params is always a Promise). */
@@ -165,6 +173,9 @@ export function withApi<
       // 4. Rate limit — IP-keyed limiters here; user-keyed run after auth (4b)
       const rateName =
         options.rateLimit && isRateLimitName(options.rateLimit) ? options.rateLimit : undefined;
+      if (rateName === "webhook") {
+        applyNamedRateLimit(rateName, { ip });
+      }
       if (rateName === "login" || rateName === "register") {
         let email = "";
         if (rateName === "login") {
@@ -181,7 +192,7 @@ export function withApi<
       }
 
       // 5. Authentication (public when auth === false)
-      const authOpt = options.auth ?? true;
+      const authOpt = options.webhook ? false : (options.auth ?? true);
       user = await resolveUserFromRequest(request);
       if (authOpt !== false) {
         if (!user || !user.isActive) {
@@ -220,7 +231,7 @@ export function withApi<
       }
 
       // 6. Origin check — state-changing methods only
-      if (["POST", "PATCH", "PUT", "DELETE"].includes(request.method)) {
+      if (!options.webhook && ["POST", "PATCH", "PUT", "DELETE"].includes(request.method)) {
         const origin = request.headers.get("origin");
         if (!origin || origin !== getEnv().APP_ORIGIN) {
           throw new ForbiddenError();
@@ -266,6 +277,9 @@ export function withApi<
         body = parsed.data as typeof body;
       }
 
+      // Webhook mode: read the exact bytes once (size-limited) for signature verification.
+      const rawBody = options.webhook ? await readBodyText() : "";
+
       const response = await handler({
         request,
         requestId,
@@ -273,6 +287,7 @@ export function withApi<
         params,
         query,
         body,
+        rawBody,
       });
 
       status = response.status;

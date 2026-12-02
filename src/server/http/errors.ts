@@ -8,6 +8,7 @@ export type ErrorCode =
   | "STEP_UP_REQUIRED"
   | "NOT_FOUND"
   | "INVALID_TRANSITION"
+  | "INVALID_SIGNATURE"
   | "CONFLICT"
   | "PAYLOAD_TOO_LARGE"
   | "UNSUPPORTED_MEDIA"
@@ -22,6 +23,7 @@ const HTTP_STATUS = new Map<ErrorCode, number>([
   ["STEP_UP_REQUIRED", 403],
   ["NOT_FOUND", 404],
   ["INVALID_TRANSITION", 409],
+  ["INVALID_SIGNATURE", 400],
   ["CONFLICT", 409],
   ["PAYLOAD_TOO_LARGE", 413],
   ["UNSUPPORTED_MEDIA", 415],
@@ -97,6 +99,14 @@ export class InvalidTransitionError extends AppError {
   constructor(message = "Invalid status transition") {
     super("INVALID_TRANSITION", message);
     this.name = "InvalidTransitionError";
+  }
+}
+
+/** Webhook signature/mode rejected (W1/W2/W15). Generic message: never says why in detail. */
+export class InvalidSignatureError extends AppError {
+  constructor(message = "Invalid webhook request") {
+    super("INVALID_SIGNATURE", message);
+    this.name = "InvalidSignatureError";
   }
 }
 

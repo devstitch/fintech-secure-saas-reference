@@ -43,7 +43,7 @@ export class MemoryRateLimitStore implements RateLimitStore {
   }
 }
 
-export type RateLimitName = "login" | "register" | "default" | "mfaChallenge";
+export type RateLimitName = "login" | "register" | "default" | "mfaChallenge" | "webhook";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -90,6 +90,11 @@ export function checkRegisterRateLimit(ip: string): void {
   enforce(`register:ip:${ip}`, 5, HOUR);
 }
 
+/** Webhook endpoints: 600/min per source IP (no user identity on these routes). */
+export function checkWebhookRateLimit(ip: string): void {
+  enforce(`webhook:ip:${ip}`, 600, MINUTE);
+}
+
 /** Default authenticated routes: 300/min per user. */
 export function checkDefaultRateLimit(userId: string): void {
   enforce(`default:user:${userId}`, 300, MINUTE);
@@ -128,6 +133,9 @@ export function applyNamedRateLimit(
     case "register":
       checkRegisterRateLimit(ctx.ip);
       return;
+    case "webhook":
+      checkWebhookRateLimit(ctx.ip);
+      return;
     case "default":
       if (!ctx.userId) throw new RateLimitedError(60);
       checkDefaultRateLimit(ctx.userId);
@@ -144,5 +152,5 @@ export function applyNamedRateLimit(
 }
 
 export function isRateLimitName(value: string): value is RateLimitName {
-  return ["login", "register", "default", "mfaChallenge"].includes(value);
+  return ["login", "register", "default", "mfaChallenge", "webhook"].includes(value);
 }
