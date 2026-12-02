@@ -1,7 +1,7 @@
 import "server-only";
 
-/**
- * Scheduled jobs run by the in-process poller (ADR-006). Each job module registers itself;
- * importing this file wires them all. Jobs are added by FJ9 (grace) and FJ13 (reconciliation).
- */
-export {};
+import { registerJob } from "@/server/webhooks/scheduler";
+import { runGraceJob } from "./grace";
+
+/** Scheduled jobs run by the in-process poller (ADR-006). Reconciliation joins in FJ13. */
+registerJob({ name: "grace", everyMs: 15 * 60_000, run: () => runGraceJob() });

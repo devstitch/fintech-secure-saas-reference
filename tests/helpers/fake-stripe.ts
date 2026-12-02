@@ -159,6 +159,10 @@ export class FakeStripe {
           })];
         }
         break;
+      case "GET checkout/:id/" + (seg[2] ?? ""): {
+        const cs = seg[2] ? existing(seg[2]) : undefined;
+        return cs ? [200, cs] : missing(seg[2] ?? "");
+      }
       case "POST billing_portal/:id":
         if (seg[1] === "sessions") {
           return [200, this.put({ id: this.id("bps"), object: "billing_portal.session", customer: form.customer, return_url: form.return_url, url: `https://billing.stripe.com/p/session/fake_${this.seq}` })];
@@ -183,6 +187,29 @@ export class FakeStripe {
       }
       case "GET events":
         return [200, this.listEvents(query)];
+      case "GET prices": {
+        const keys = Object.entries(query).filter(([k]) => k.startsWith("lookup_keys")).flatMap(([, v]) => v);
+        const data = [...this.objects.values()].filter((o) => o.object === "price" && o.active && keys.includes(o.lookup_key as string));
+        return [200, { object: "list", data: data.slice(0, 1), has_more: false, url: "/v1/prices" }];
+      }
+      case "POST prices": {
+        if (form.transfer_lookup_key === "true") {
+          for (const o of this.objects.values()) if (o.object === "price" && o.lookup_key === form.lookup_key) o.lookup_key = null;
+        }
+        return [200, this.put({ id: this.id("price"), object: "price", active: true, product: form.product, unit_amount: Number(form.unit_amount), currency: form.currency, recurring: { interval: form["recurring[interval]"] }, lookup_key: form.lookup_key ?? null, metadata: this.meta(form) })];
+      }
+      case "POST prices/:id": {
+        const price = existing(seg[1]!);
+        if (!price) return missing(seg[1]!);
+        if (form.active !== undefined) price.active = form.active === "true";
+        return [200, price];
+      }
+      case "POST products/:id": {
+        const product = existing(seg[1]!);
+        if (!product) return missing(seg[1]!);
+        if (form.name) product.name = form.name;
+        return [200, product];
+      }
       case "POST products":
         return [200, this.put({ id: form.id ?? this.id("prod"), object: "product", name: form.name, metadata: this.meta(form) })];
       default:

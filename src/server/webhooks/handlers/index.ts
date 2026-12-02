@@ -1,6 +1,13 @@
 import "server-only";
 
 import type { Handler } from "./common";
+import {
+  handleCheckoutCompleted,
+  handleDisputeCreated,
+  handleInvoiceActionRequired,
+  handleInvoicePaid,
+  handleInvoicePaymentFailed,
+} from "./billing";
 import { handleSubscriptionEvent } from "./subscription";
 
 export type { ClaimedEvent, Handler } from "./common";
@@ -10,4 +17,9 @@ export const HANDLERS: ReadonlyMap<string, Handler> = new Map<string, Handler>([
   ["customer.subscription.created", handleSubscriptionEvent],
   ["customer.subscription.updated", handleSubscriptionEvent],
   ["customer.subscription.deleted", handleSubscriptionEvent],
+  ["checkout.session.completed", handleCheckoutCompleted],
+  ["invoice.paid", handleInvoicePaid],
+  ["invoice.payment_failed", handleInvoicePaymentFailed],
+  ["invoice.payment_action_required", handleInvoiceActionRequired],
+  ["charge.dispute.created", handleDisputeCreated],
 ]);
