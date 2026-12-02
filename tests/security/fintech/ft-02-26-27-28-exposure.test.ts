@@ -153,7 +153,8 @@ describe("FT-02 / FT-26 / FT-27 / FT-28 data exposure", () => {
         return { code: err.status ?? 1, out: err.stderr ?? "" };
       }
     };
-    expect(run().code).toBe(0);
+    const repo = run();
+    expect(repo.code, repo.out).toBe(0); // on failure, show what the scan found
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fj15-repo-"));
     try {
       fs.mkdirSync(path.join(dir, "src"));

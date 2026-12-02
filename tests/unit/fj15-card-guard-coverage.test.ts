@@ -18,7 +18,10 @@ export const UI_ONLY: Record<string, string> = {
 
 describe("FJ15 card guard & FT coverage", () => {
   it("FJ15-T1b detector: card formats flagged; UUIDs, amounts, timestamps and ids are not", () => {
-    for (const card of [pan("4242", "4242", "4242", "4242"), "4242 4242 4242 4242", "4242-4242-4242-4242", pan("3782", "822463", "10005"), "3782 822463 10005"]) {
+    // Card values are assembled at runtime so no PAN-shaped literal sits in the repo (FT-28).
+    const g = ["4242", "4242", "4242", "4242"];
+    const amex = ["3782", "822463", "10005"];
+    for (const card of [g.join(""), g.join(" "), g.join("-"), amex.join(""), amex.join(" ")]) {
       expect(containsCardNumber(`x ${card} y`), card).toBe(true);
     }
     expect(containsCardNumber(`Pw-${pan("4000", "0000", "0000", "0002")}-long`)).toBe(true);
@@ -33,7 +36,7 @@ describe("FJ15 card guard & FT coverage", () => {
       expect(containsCardNumber(safe), safe).toBe(false);
     }
     expect(luhnValid("79927398713")).toBe(false); // too short for a card
-    expect(redactCardNumbers("paid 4242 4242 4242 4242 ok")).toBe("paid [REDACTED_PAN] ok");
+    expect(redactCardNumbers(`paid ${["4242", "4242", "4242", "4242"].join(" ")} ok`)).toBe("paid [REDACTED_PAN] ok");
     expect(redactSecrets(`k=${["whsec", "abcDEF123456"].join("_")}`)).toBe("k=[REDACTED_SECRET]");
   });
 

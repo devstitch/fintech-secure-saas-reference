@@ -130,9 +130,12 @@ export class FakeStripe {
 
   private meta(form: Record<string, string>, prefix = "metadata"): Record<string, string> {
     const out: Record<string, string> = {};
+    // Plain string parsing of "<prefix>[<key>]" (no regex built from input).
+    const start = `${prefix}[`;
     for (const [k, v] of Object.entries(form)) {
-      const m = k.match(new RegExp(`^${prefix.replace(/[[\]]/g, "\\$&")}\\[([^\\]]+)\\]$`));
-      if (m) out[m[1]!] = v;
+      if (!k.startsWith(start) || !k.endsWith("]")) continue;
+      const key = k.slice(start.length, -1);
+      if (key && !key.includes("[") && !key.includes("]")) out[key] = v;
     }
     return out;
   }

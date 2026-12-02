@@ -29,7 +29,9 @@ for (const file of report.testResults) {
   for (const a of file.assertionResults) {
     // A range such as "FT-01..FT-30" names the whole suite, not one control.
     for (const m of a.title.replace(/FT-\d{2}\.\.FT-\d{2}/g, "").matchAll(/\bFT-(\d{2})\b/g)) {
-      rows.push({ id: `FT-${m[1]}`, title: a.title.replace(/\|/g, "\\|"), status: a.status, file: path.relative(process.cwd(), file.name).split(path.sep).join("/") });
+      // Markdown table cell: escape backslashes first, then pipes; drop newlines.
+      const cell = a.title.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/[\r\n]+/g, " ");
+      rows.push({ id: `FT-${m[1]}`, title: cell, status: a.status, file: path.relative(process.cwd(), file.name).split(path.sep).join("/") });
     }
   }
 }

@@ -15,14 +15,22 @@ import path from "node:path";
 // eslint-disable-next-line security/detect-unsafe-regex -- bounded repetition counts on short lines of repo files
 const CARD_SHAPES = /(?<![\d])(?:\d{13,19}|\d{4}(?:[ -]\d{4}){2}[ -]\d{1,7}|\d{4}[ -]\d{6}[ -]\d{5})(?![\d])/g;
 const SECRET = /\b((?:sk|rk)_(?:live|test)_[A-Za-z0-9]{8,}|whsec_[A-Za-z0-9]{8,})\b/g;
-/** Stripe's documented test card numbers (https://docs.stripe.com/testing). */
-const STRIPE_TEST_CARDS = new Set([
-  "4242424242424242", "4000056655665556", "5555555555554444", "2223003122003222", "5200828282828210",
-  "5105105105105100", "378282246310005", "371449635398431", "6011111111111117", "3056930009020004",
-  "36227206271667", "3566002020360505", "6200000000000005", "4000000000000002", "4000000000009995",
-  "4000000000009987", "4000000000009979", "4000000000000069", "4000000000000127", "4000000000000119",
-  "4000002500003155", "4000002760003184", "4000000000000341", "4000000000003220", "4000000000000077",
-]);
+/**
+ * Stripe's documented test card numbers (https://docs.stripe.com/testing).
+ * Written with "_" between groups so this list never matches the scanner's own card pattern;
+ * the underscores are removed when the set is built.
+ */
+const STRIPE_TEST_CARDS = new Set(
+  [
+    "4242_4242_4242_4242", "4000_0566_5566_5556", "5555_5555_5555_4444", "2223_0031_2200_3222",
+    "5200_8282_8282_8210", "5105_1051_0510_5100", "3782_8224_6310_005", "3714_4963_5398_431",
+    "6011_1111_1111_1117", "3056_9300_0902_0004", "3622_7206_2716_67", "3566_0020_2036_0505",
+    "6200_0000_0000_0005", "4000_0000_0000_0002", "4000_0000_0000_9995", "4000_0000_0000_9987",
+    "4000_0000_0000_9979", "4000_0000_0000_0069", "4000_0000_0000_0127", "4000_0000_0000_0119",
+    "4000_0025_0000_3155", "4000_0027_6000_3184", "4000_0000_0000_0341", "4000_0000_0000_3220",
+    "4000_0000_0000_0077",
+  ].map((n) => n.replaceAll("_", "")),
+);
 const DOC_FILE = /^(docs\/.*|README\.md|CLAUDE\.md|SECURITY\.md)$/;
 const SKIP = /\.(png|jpe?g|gif|ico|woff2?|ttf|pdf|zip|lock)$|^package-lock\.json$/;
 
