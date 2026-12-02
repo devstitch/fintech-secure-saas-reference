@@ -21,6 +21,8 @@ import { denialAuditedInScope, runWithDenialScope, write } from "@/server/audit/
 import { prisma } from "@/server/db/prisma";
 import { isStaffRole, STEP_UP_TTL_MS } from "@/server/auth/session";
 import type { Role } from "@prisma/client";
+import { canAny, requiresStepUp } from "@/server/policy/fintech";
+import type { Action } from "@/server/policy/types";
 
 export type SessionUser = {
   id: string;
@@ -49,6 +51,12 @@ export type WithApiOptions<
   multipart?: boolean;
   /** Require step-up (password+TOTP) within the last 5 minutes. */
   stepUp?: boolean;
+  /**
+   * The docs/fintech/07 action this route performs (FJ5). When set, the pipeline enforces the
+   * policy's role gate (canAny) and, for STEP_UP_ACTIONS, a fresh step-up — so a route cannot
+   * forget either. Per-resource checks still run in the service.
+   */
+  action?: Action;
   /** Optional explicit route template; otherwise UUIDs in the path become `[id]`. */
   route?: string;
 };
@@ -179,9 +187,8 @@ export function withApi<
         if (!user || !user.isActive) {
           throw new UnauthenticatedError();
         }
-        if (Array.isArray(authOpt) && !authOpt.includes(user.role)) {
-          throw new ForbiddenError();
-        }
+        // Staff without completed MFA are stopped before any role decision, so the answer never
+        // reveals which staff routes their role could use (FT-21).
         // Prefer options.route (reliable in unit/integration callRoute) over request URL.
         const path = options.route ?? new URL(request.url).pathname;
         const mfaExempt =
@@ -193,7 +200,13 @@ export function withApi<
         ) {
           throw new MfaRequiredError();
         }
-        if (options.stepUp) {
+        if (Array.isArray(authOpt) && !authOpt.includes(user.role)) {
+          throw new ForbiddenError();
+        }
+        if (options.action && !canAny(user, options.action)) {
+          throw new ForbiddenError();
+        }
+        if (options.stepUp || (options.action && requiresStepUp(options.action))) {
           const stepUpAt = user.stepUpAt?.getTime() ?? 0;
           if (!stepUpAt || Date.now() - stepUpAt > STEP_UP_TTL_MS) {
             throw new StepUpRequiredError();
