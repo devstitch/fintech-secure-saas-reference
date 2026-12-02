@@ -53,4 +53,17 @@ export function resetStripeClientForTests(): void {
   client = undefined;
 }
 
+/** Test-only: make getStripe() return the given client (e.g. one built on a fake Stripe). */
+export function setStripeClientForTests(next: Stripe): void {
+  client = next;
+}
+
+/**
+ * Test-only: a valid Stripe-Signature header for `payload`, made with the SDK's own helper
+ * (docs/fintech/06 §5). Tests cannot import "stripe" themselves (FJ2-T4).
+ */
+export function signWebhookPayloadForTests(payload: string, secret: string, timestamp?: number): string {
+  return Stripe.webhooks.generateTestHeaderString({ payload, secret, timestamp });
+}
+
 export type { Stripe };
