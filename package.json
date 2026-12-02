@@ -28,6 +28,7 @@
     "stripe:sync-plans": "npx tsx --conditions=react-server scripts/stripe-sync-plans.ts",
     "worker:webhooks": "npx tsx --conditions=react-server scripts/worker-webhooks.ts",
     "job:grace": "npx tsx --conditions=react-server scripts/job-grace.ts",
+    "job:reconcile": "npx tsx --conditions=react-server scripts/job-reconcile.ts",
     "audit:verify": "npx tsx --conditions=react-server scripts/audit-verify.ts",
     "audit:anchor": "npx tsx --conditions=react-server scripts/audit-anchor.ts",
     "check:schema": "npx tsx --conditions=react-server scripts/check-schema.ts",

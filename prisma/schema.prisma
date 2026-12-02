@@ -336,3 +336,18 @@ model RefundAlert {
 
   @@unique([approverId, day, kind])
 }
+
+/// Daily reconciliation findings (FJ13): our entitlement vs what Stripe's current subscription
+/// implies. Recorded for Finance, never auto-fixed silently (fixes go through the audited handlers).
+model ReconciliationMismatch {
+  id                   String   @id @default(uuid())
+  runAt                DateTime
+  accountId            String
+  stripeSubscriptionId String?
+  expected             String /// entitlement implied by Stripe now
+  actual               String /// entitlement stored by us
+  createdAt            DateTime @default(now())
+
+  @@index([runAt])
+  @@index([accountId])
+}
