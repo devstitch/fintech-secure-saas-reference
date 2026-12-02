@@ -2,7 +2,7 @@ import "server-only";
 
 import type { z } from "zod";
 import { getEnv } from "@/server/config/env";
-import { logAccess, logRequestError, toRouteTemplate } from "@/server/logging";
+import { getLogger, logAccess, logRequestError, toRouteTemplate } from "@/server/logging";
 import { clientIp } from "./client-ip";
 import {
   AppError,
@@ -14,6 +14,7 @@ import {
   ValidationFailedError,
   toErrorResponse,
 } from "./errors";
+import { containsCardNumber } from "./card-guard";
 import { json } from "./json";
 import { applyNamedRateLimit, isRateLimitName } from "./rate-limit";
 import { resolveUserFromRequest } from "@/server/auth/resolve-user";
@@ -168,6 +169,27 @@ export function withApi<
           }
         }
         return rawBodyText;
+      }
+
+      // 3b. Card-data guard (FT-02, P1): a PAN-shaped, Luhn-valid value anywhere in the URL or the
+      // body is refused before parsing, validation, storage or logging. Webhooks are exempt (their
+      // bodies are provider-signed and never parsed here). The value is never logged.
+      if (!options.webhook) {
+        let where: "url" | "body" | null = null;
+        let url = request.url;
+        try {
+          url = decodeURIComponent(request.url);
+        } catch {
+          // keep the raw URL
+        }
+        if (containsCardNumber(url)) where = "url";
+        else if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method) && !isMultipart) {
+          if (containsCardNumber(await readBodyText())) where = "body";
+        }
+        if (where) {
+          getLogger().warn({ type: "security", event: "card_data_rejected", where, route, requestId }, "card data refused");
+          throw new ValidationFailedError([{ path: where, issue: "card_data_not_accepted" }]);
+        }
       }
 
       // 4. Rate limit — IP-keyed limiters here; user-keyed run after auth (4b)

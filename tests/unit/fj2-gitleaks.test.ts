@@ -24,7 +24,6 @@ function scan(files: Record<string, string>): { exitCode: number; findings: Find
   const report = path.join(os.tmpdir(), `fj2-t5-${Date.now()}.json`);
   try {
     for (const [name, content] of Object.entries(files)) {
-      // eslint-disable-next-line security/detect-non-literal-fs-filename -- fresh temp dir
       fs.writeFileSync(path.join(dir, name), content, "utf8");
     }
     let exitCode = 0;
@@ -43,7 +42,6 @@ function scan(files: Record<string, string>): { exitCode: number; findings: Find
     } catch (error) {
       exitCode = (error as { status?: number }).status ?? 1;
     }
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- temp report path
     const findings = fs.existsSync(report) ? (JSON.parse(fs.readFileSync(report, "utf8")) as Finding[]) : [];
     return { exitCode, findings };
   } finally {

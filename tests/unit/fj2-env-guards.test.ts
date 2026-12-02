@@ -84,7 +84,6 @@ describe("FJ2 Stripe/environment guards", () => {
       expect(lines.join("")).toMatch(/refusing to start: .*STRIPE_SECRET_KEY/);
       expect(lines.join("")).not.toContain(key);
     } finally {
-      // eslint-disable-next-line security/detect-object-injection -- restoring test env keys
       for (const k of Object.keys(process.env)) if (!(k in saved)) delete process.env[k];
       Object.assign(process.env, saved);
       resetEnvCache();

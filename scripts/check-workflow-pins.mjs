@@ -35,6 +35,7 @@ for (const root of roots) {
     const rel = file.replace(process.cwd() + "\\", "").replace(process.cwd() + "/", "");
 
     // Workflow-level permissions must include contents: read
+    // eslint-disable-next-line security/detect-unsafe-regex -- runs on our own workflow files only
     const wfPermBlock = text.match(/^permissions:\n((?:[ \t]+.+\n)+)/m);
     const wfPermInline = text.match(/^permissions:\s*\{([^}]+)\}/m);
     const wfPermText = wfPermBlock?.[1] ?? wfPermInline?.[1] ?? "";
@@ -50,6 +51,7 @@ for (const root of roots) {
     }
 
     // Match `uses:` whether or not it shares the list item dash with `name:`
+    // eslint-disable-next-line security/detect-unsafe-regex -- runs on our own workflow files only
     const uses = [...text.matchAll(/^\s*(?:-\s*)?uses:\s*([^\s#]+)/gm)];
     if (uses.length === 0 && text.includes("uses:")) {
       console.error(`${rel}: found uses: but failed to parse any references`);

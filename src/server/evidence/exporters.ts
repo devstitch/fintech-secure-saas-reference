@@ -83,6 +83,7 @@ export async function collectEvidence(baseDir: string, now = new Date()): Promis
   const written: string[] = [];
   for (const [name, data] of Object.entries(exports)) {
     const file = path.join(dir, name);
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- fixed file names under the export folder
     await writeFile(file, JSON.stringify(data, null, 2) + "\n", "utf8");
     written.push(file);
   }

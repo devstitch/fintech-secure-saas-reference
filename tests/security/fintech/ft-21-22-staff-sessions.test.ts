@@ -50,7 +50,6 @@ describe("FT-21 / FJ5 staff MFA, step-up, sessions", () => {
     expect(routes.length).toBeGreaterThan(0);
     for (const r of routes) {
       const row = ACCESS_MATRIX[r.action as keyof typeof ACCESS_MATRIX] as Record<string, unknown>;
-      // eslint-disable-next-line security/detect-object-injection -- keys are HTTP method names / typed matrix rows
       const role = (["FINANCE", "ADMIN", "SUPPORT"] as const).find((x) => row[x] !== undefined)!;
       const staff = await freshStaff(role, "stepup");
       const { cookie, token } = await loginAs(staff.email);

@@ -19,9 +19,7 @@ const METHODS = ["GET", "POST", "PATCH", "PUT", "DELETE"];
 export const SAMPLE_ID = "00000000-0000-4000-8000-0000000000ff";
 
 function walk(dir: string, out: string[] = []): string[] {
-  // eslint-disable-next-line security/detect-non-literal-fs-filename -- the repo's own src/app/api
   if (!fs.existsSync(dir)) return out;
-  // eslint-disable-next-line security/detect-non-literal-fs-filename -- the repo's own src/app/api
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, e.name);
     if (e.isDirectory()) walk(full, out);
@@ -34,11 +32,9 @@ export async function discoverRoutes(prefixes: string[]): Promise<DiscoveredRout
   const files = prefixes.flatMap((p) => walk(path.join(root, "src/app/api", p)));
   const routes: DiscoveredRoute[] = [];
   for (const file of files.sort()) {
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- discovered route file
     const src = fs.readFileSync(file, "utf8");
     const mod = (await import(file)) as Record<string, unknown>;
     const handlers = Object.fromEntries(
-      // eslint-disable-next-line security/detect-object-injection -- keys are HTTP method names / typed matrix rows
       METHODS.filter((m) => typeof mod[m] === "function").map((m) => [m, mod[m]]),
     ) as DiscoveredRoute["handlers"];
     const rel = path.relative(path.join(root, "src/app"), path.dirname(file)).replace(/\\/g, "/");
@@ -58,7 +54,6 @@ export function callDiscovered(r: DiscoveredRoute, method: string, cookie?: stri
   const concrete = r.route.replace(/\[[^\]]+\]/g, SAMPLE_ID);
   const params = Object.fromEntries([...r.route.matchAll(/\[([^\]]+)\]/g)].map((m) => [m[1]!, SAMPLE_ID]));
   const write = method !== "GET";
-  // eslint-disable-next-line security/detect-object-injection -- keys are HTTP method names / typed matrix rows
   return callRoute(r.handlers[method] as never, {
     method,
     url: `http://localhost:3000${concrete}`,

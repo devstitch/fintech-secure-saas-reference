@@ -21,7 +21,6 @@ export default function HomePage() {
 `;
 
 function removeIfExists(file: string) {
-  // eslint-disable-next-line security/detect-non-literal-fs-filename -- fixed temp paths
   if (fs.existsSync(file)) fs.unlinkSync(file);
 }
 

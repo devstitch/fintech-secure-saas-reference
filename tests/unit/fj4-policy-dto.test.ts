@@ -76,9 +76,7 @@ describe("FJ4 policy (docs/fintech/07)", () => {
     for (const action of ACTIONS) {
       for (const role of ROLES) {
         const user = U(role);
-        // eslint-disable-next-line security/detect-object-injection -- typed constant tables
         const spec = EXPECTED[action];
-        // eslint-disable-next-line security/detect-object-injection -- typed constant tables
         const letter = LETTER[role];
         const expected = spec.includes(letter.toUpperCase()) || spec.includes(letter);
         // Most permissive legitimate inputs: own resource + satisfied conditions.
@@ -91,7 +89,6 @@ describe("FJ4 policy (docs/fintech/07)", () => {
   it("FJ4-T1b customer rules apply to the customer's OWN account only", () => {
     const cuA = U("CUSTOMER", "cu-a");
     const cuB = U("CUSTOMER", "cu-b");
-    // eslint-disable-next-line security/detect-object-injection -- typed constant table
     for (const action of ACTIONS.filter((a) => EXPECTED[a].includes("C"))) {
       expect(can(cuA, action, OWN(cuA)), action).toBe(true);
       expect(can(cuA, action, OWN(cuB)), `${action} on another account`).toBe(false);

@@ -19,7 +19,6 @@ const FORBIDDEN = [
   /VENDOR_AI/, /\bCaseNote\b/, /\bcases\.repo\b/, /\bai-summar/i,
 ];
 
-/* eslint-disable security/detect-non-literal-fs-filename -- walks the repo's own files */
 function walk(p: string, out: string[] = []): string[] {
   const full = path.join(root, p);
   if (!fs.existsSync(full)) return out;

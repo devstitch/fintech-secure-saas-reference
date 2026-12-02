@@ -52,6 +52,15 @@ export default defineConfig({
         },
       },
       {
+        // Opt-in real Stripe TEST-mode checks (npm run test:stripe); skipped without a test key.
+        extends: true,
+        test: {
+          name: "stripe-live",
+          include: ["tests/stripe-live/**/*.test.ts"],
+          environment: "node",
+        },
+      },
+      {
         extends: true,
         test: {
           name: "security",

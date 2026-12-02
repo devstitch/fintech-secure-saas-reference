@@ -64,12 +64,10 @@ describe("FJ2 Stripe client", () => {
   it("FJ2-T8 stripe-client.ts is the only file under src/ importing the Stripe SDK", () => {
     const offenders: string[] = [];
     const walk = (dir: string) => {
-      // eslint-disable-next-line security/detect-non-literal-fs-filename -- walks the repo's own src/
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) walk(full);
         else if (/\.(ts|tsx|js|mjs)$/.test(entry.name)) {
-          // eslint-disable-next-line security/detect-non-literal-fs-filename -- repo file
           const text = fs.readFileSync(full, "utf8");
           if (/from\s+["']stripe["']|require\(\s*["']stripe["']\s*\)|import\(\s*["']stripe["']\s*\)/.test(text)) {
             offenders.push(path.relative(root, full).replace(/\\/g, "/"));
@@ -91,7 +89,6 @@ describe("FJ2 Stripe client", () => {
       ].map((p) => path.join(root, p));
       try {
         for (const p of probes) {
-          // eslint-disable-next-line security/detect-non-literal-fs-filename -- fixed probe paths
           fs.writeFileSync(p, `import Stripe from "stripe";\nexport const leak = Stripe;\n`, "utf8");
         }
         let output = "";
@@ -118,7 +115,6 @@ describe("FJ2 Stripe client", () => {
           { cwd: root, encoding: "utf8", timeout: 90_000 },
         );
       } finally {
-        // eslint-disable-next-line security/detect-non-literal-fs-filename -- fixed probe paths
         for (const p of probes) if (fs.existsSync(p)) fs.unlinkSync(p);
       }
     },
