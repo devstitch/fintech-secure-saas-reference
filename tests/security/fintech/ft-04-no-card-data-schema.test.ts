@@ -3,6 +3,11 @@ import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { PrismaClient } from "@prisma/client";
 import { JSON_COLUMN_ALLOWLIST, checkSchema } from "@/server/db/schema-guard";
+import { POST as checkoutPost } from "@/app/api/billing/checkout-session/route";
+import { syncPlans } from "@/server/payments/plan-sync";
+import { callRoute } from "../../helpers/call-route";
+import { ensureUser, loginAs } from "../../helpers/auth";
+import { FakeStripe } from "../../helpers/fake-stripe";
 import { applyTestEnv } from "../../helpers/test-env";
 
 applyTestEnv();
@@ -30,28 +35,41 @@ describe("FT-04 no card data in schema or Stripe metadata", () => {
     expect(inbox).not.toMatch(/payload|rawBody|data\s/i);
   });
 
-  it("FT-04 Stripe metadata written by server code holds internal IDs only", () => {
-    // Every `metadata` object literal passed to Stripe from src/server must use *Id keys.
-    const offenders: string[] = [];
-    const walk = (dir: string) => {
-      // eslint-disable-next-line security/detect-non-literal-fs-filename -- repo's own src/server
-      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        const full = path.join(dir, entry.name);
-        if (entry.isDirectory()) walk(full);
-        else if (entry.name.endsWith(".ts")) {
-          // eslint-disable-next-line security/detect-non-literal-fs-filename -- repo file
-          const src = fs.readFileSync(full, "utf8");
-          if (!/stripe\.|getStripe\(/.test(src)) continue;
-          for (const m of src.matchAll(/metadata\s*=\s*\{([^}]*)\}|metadata:\s*\{([^}]*)\}/g)) {
-            const body = (m[1] ?? m[2] ?? "").trim();
-            for (const key of body.split(",").map((p) => p.split(":")[0]!.trim()).filter(Boolean)) {
-              if (!/^[a-z][A-Za-z]*Id$/.test(key)) offenders.push(`${path.relative(root, full)}: ${key}`);
-            }
-          }
-        }
+  it("FT-04 every metadata field actually sent to Stripe is an internal *Id holding a UUID", async () => {
+    const fake = new FakeStripe().install();
+    try {
+      // Flows that write Stripe metadata: plan sync (products/prices) and checkout (customer + session).
+      const plan = await db.plan.create({ data: { code: `ft04_${Date.now()}`, name: "FT-04", amountCents: 900, currency: "usd", interval: "month" } });
+      await syncPlans({
+        stripe: fake.client,
+        stripeMode: "test",
+        db: {
+          plan: {
+            findMany: async () => [{ ...plan }],
+            update: async ({ where, data }) => db.plan.update({ where, data }),
+          },
+        },
+      });
+      const email = `ft04-${Math.random().toString(36).slice(2, 10)}@sec.example.test`;
+      const { user, password } = await ensureUser(db, { email, role: "CUSTOMER" });
+      await db.account.create({ data: { ownerUserId: user.id, legalName: "FT-04 Synthetic" } });
+      const { cookie } = await loginAs(email, password);
+      const res = await callRoute(checkoutPost, {
+        method: "POST",
+        url: "http://localhost:3000/api/billing/checkout-session",
+        headers: { cookie, origin: "http://localhost:3000", "content-type": "application/json" },
+        body: JSON.stringify({ planId: plan.id }),
+      });
+      expect(res.status).toBe(200);
+
+      const metadata = fake.calls.flatMap((c) => Object.entries(c.form).filter(([k]) => /(^|\])\[?metadata\]?\[|^metadata\[/.test(k)));
+      expect(metadata.length).toBeGreaterThanOrEqual(5);
+      for (const [key, value] of metadata) {
+        expect(key, key).toMatch(/\[[a-z][A-Za-z]*Id\]$/);
+        expect(value, key).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
       }
-    };
-    walk(path.join(root, "src/server"));
-    expect(offenders).toEqual([]);
+    } finally {
+      FakeStripe.reset();
+    }
   });
 });

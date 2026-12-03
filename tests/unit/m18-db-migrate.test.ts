@@ -23,6 +23,7 @@ describe("M-18 db:migrate runs as the migrator role", () => {
     };
     expect(pkg.scripts["db:migrate"]).toBe("node scripts/db-migrate.mjs");
     const ci = fs.readFileSync(path.join(root, ".github/workflows/ci.yml"), "utf8");
+    // eslint-disable-next-line security/detect-unsafe-regex -- test-only pattern on a fixed string
     expect(ci).toMatch(/name: Migrate\r?\n(\s+#.*\r?\n)?\s+run: npm run db:migrate/);
     const src = fs.readFileSync(script, "utf8");
     expect(src).toMatch(/DATABASE_URL: migratorUrl/);

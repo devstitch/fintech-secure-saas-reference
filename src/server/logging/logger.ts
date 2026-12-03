@@ -2,6 +2,7 @@ import "server-only";
 
 import pino, { type Logger, type DestinationStream } from "pino";
 import { getEnv } from "@/server/config/env";
+import { redactCardNumbers, redactSecrets } from "@/server/http/card-guard";
 
 /**
  * Safety-net redact paths (docs/fintech/02 §5, W14). Primary control: never pass bodies,
@@ -91,7 +92,17 @@ type LogLine = Record<string, unknown>;
 let rootLogger: Logger | null = null;
 let testLines: LogLine[] | null = null;
 
+/**
+ * Last-line safety net (FJ15, docs/fintech/02 §5): every serialised line is scrubbed of
+ * card-like (Luhn-valid) numbers and Stripe secret shapes before it is written, whatever field or
+ * message they arrived in. The primary control remains: never log bodies or Stripe objects.
+ */
+function scrubbing(destination: DestinationStream): DestinationStream {
+  return { write: (chunk: string) => destination.write(redactCardNumbers(redactSecrets(chunk))) };
+}
+
 function buildLogger(destination?: DestinationStream, level = "info"): Logger {
+  const target = scrubbing(destination ?? pino.destination({ dest: 1, sync: false }));
   return pino(
     {
       level,
@@ -102,7 +113,7 @@ function buildLogger(destination?: DestinationStream, level = "info"): Logger {
         censor: "[REDACTED]",
       },
     },
-    destination,
+    target,
   );
 }
 

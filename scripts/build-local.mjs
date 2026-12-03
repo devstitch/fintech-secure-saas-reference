@@ -12,7 +12,6 @@ import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import {
   closeSync,
-  existsSync,
   openSync,
   readFileSync,
   rmSync,

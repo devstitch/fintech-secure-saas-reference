@@ -171,8 +171,14 @@ jobs:
       - name: Unit + integration
         run: npm test
 
-      - name: Security suite
+      - name: Policy branch coverage 100% (FJ4-T5)
+        run: npm run test:coverage:policy
+
+      - name: Security suite (platform + FinTech FT-xx)
         run: npm run test:security
+
+      - name: Repo scan for card numbers and Stripe secrets (FT-28)
+        run: npm run check:repo
 
       - name: Audit chain verify
         run: npm run audit:verify

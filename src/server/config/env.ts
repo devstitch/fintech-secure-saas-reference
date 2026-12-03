@@ -208,6 +208,9 @@ const envSchema = z
     // Billing behaviour — client decisions D-02 / D-03 (docs/fintech/01); defaults only.
     BILLING_GRACE_PERIOD_DAYS: z.coerce.number().int().min(0).max(60).default(7),
     REFUND_DUAL_APPROVAL_THRESHOLD_CENTS: z.coerce.number().int().min(0).default(20000),
+    // Refund anomaly alert per approver per UTC day (FJ12; client may change — defaults only).
+    REFUND_ALERT_MAX_COUNT_PER_DAY: z.coerce.number().int().min(1).default(5),
+    REFUND_ALERT_MAX_CENTS_PER_DAY: z.coerce.number().int().min(1).default(100000),
 
     // KYC (mock provider in this repo — docs/fintech/10)
     KYC_ADAPTER: z.enum(["mock"]).default("mock"),

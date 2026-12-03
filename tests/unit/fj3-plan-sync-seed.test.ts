@@ -169,7 +169,6 @@ describe("FJ3 seed guards", () => {
 
   it("SEED-T1 no console call in the seed interpolates or passes the password", () => {
     for (const file of ["prisma/seed.ts", "prisma/seed-core.ts"]) {
-      // eslint-disable-next-line security/detect-non-literal-fs-filename -- fixed repo files
       const src = fs.readFileSync(path.join(root, file), "utf8");
       const calls = src.match(/console\.\w+\([^;]*\);/g) ?? [];
       for (const call of calls) {

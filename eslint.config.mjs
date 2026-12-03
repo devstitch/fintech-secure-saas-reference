@@ -173,6 +173,16 @@ const config = [
       "no-console": "error",
     },
   },
+  {
+    // Tests and repo scripts read the repository's own files and fixed fixtures, never request
+    // input, so these heuristics only add noise there. src/ keeps the full security rule set.
+    files: ["tests/**/*.{ts,tsx,js,mjs}", "scripts/**/*.{ts,mjs,js}"],
+    rules: {
+      "security/detect-non-literal-fs-filename": "off",
+      "security/detect-object-injection": "off",
+      "security/detect-non-literal-regexp": "off",
+    },
+  },
 ];
 
 export default config;

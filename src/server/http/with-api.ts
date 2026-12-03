@@ -2,7 +2,7 @@ import "server-only";
 
 import type { z } from "zod";
 import { getEnv } from "@/server/config/env";
-import { logAccess, logRequestError, toRouteTemplate } from "@/server/logging";
+import { getLogger, logAccess, logRequestError, toRouteTemplate } from "@/server/logging";
 import { clientIp } from "./client-ip";
 import {
   AppError,
@@ -14,6 +14,7 @@ import {
   ValidationFailedError,
   toErrorResponse,
 } from "./errors";
+import { containsCardNumber } from "./card-guard";
 import { json } from "./json";
 import { applyNamedRateLimit, isRateLimitName } from "./rate-limit";
 import { resolveUserFromRequest } from "@/server/auth/resolve-user";
@@ -21,6 +22,8 @@ import { denialAuditedInScope, runWithDenialScope, write } from "@/server/audit/
 import { prisma } from "@/server/db/prisma";
 import { isStaffRole, STEP_UP_TTL_MS } from "@/server/auth/session";
 import type { Role } from "@prisma/client";
+import { canAny, requiresStepUp } from "@/server/policy/fintech";
+import type { Action } from "@/server/policy/types";
 
 export type SessionUser = {
   id: string;
@@ -49,6 +52,18 @@ export type WithApiOptions<
   multipart?: boolean;
   /** Require step-up (password+TOTP) within the last 5 minutes. */
   stepUp?: boolean;
+  /**
+   * The docs/fintech/07 action this route performs (FJ5). When set, the pipeline enforces the
+   * policy's role gate (canAny) and, for STEP_UP_ACTIONS, a fresh step-up — so a route cannot
+   * forget either. Per-resource checks still run in the service.
+   */
+  action?: Action;
+  /**
+   * Provider webhook mode (FJ7, W12): no session auth and no Origin check — the handler MUST
+   * verify the provider signature on `rawBody` before doing anything else. Body limits and the
+   * per-IP "webhook" rate limit still apply. The body is never JSON-parsed by the pipeline.
+   */
+  webhook?: boolean;
   /** Optional explicit route template; otherwise UUIDs in the path become `[id]`. */
   route?: string;
 };
@@ -64,6 +79,8 @@ export type ApiContext<
   params: TParams extends z.ZodTypeAny ? z.infer<TParams> : Record<string, string>;
   query: TQuery extends z.ZodTypeAny ? z.infer<TQuery> : Record<string, string>;
   body: TBody extends z.ZodTypeAny ? z.infer<TBody> : unknown;
+  /** Webhook mode only: the exact request body, unparsed (signature input). */
+  rawBody: string;
 };
 
 /** Matches Next.js App Router Route Handler context (params is always a Promise). */
@@ -154,9 +171,33 @@ export function withApi<
         return rawBodyText;
       }
 
+      // 3b. Card-data guard (FT-02, P1): a PAN-shaped, Luhn-valid value anywhere in the URL or the
+      // body is refused before parsing, validation, storage or logging. Webhooks are exempt (their
+      // bodies are provider-signed and never parsed here). The value is never logged.
+      if (!options.webhook) {
+        let where: "url" | "body" | null = null;
+        let url = request.url;
+        try {
+          url = decodeURIComponent(request.url);
+        } catch {
+          // keep the raw URL
+        }
+        if (containsCardNumber(url)) where = "url";
+        else if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method) && !isMultipart) {
+          if (containsCardNumber(await readBodyText())) where = "body";
+        }
+        if (where) {
+          getLogger().warn({ type: "security", event: "card_data_rejected", where, route, requestId }, "card data refused");
+          throw new ValidationFailedError([{ path: where, issue: "card_data_not_accepted" }]);
+        }
+      }
+
       // 4. Rate limit — IP-keyed limiters here; user-keyed run after auth (4b)
       const rateName =
         options.rateLimit && isRateLimitName(options.rateLimit) ? options.rateLimit : undefined;
+      if (rateName === "webhook") {
+        applyNamedRateLimit(rateName, { ip });
+      }
       if (rateName === "login" || rateName === "register") {
         let email = "";
         if (rateName === "login") {
@@ -173,15 +214,14 @@ export function withApi<
       }
 
       // 5. Authentication (public when auth === false)
-      const authOpt = options.auth ?? true;
+      const authOpt = options.webhook ? false : (options.auth ?? true);
       user = await resolveUserFromRequest(request);
       if (authOpt !== false) {
         if (!user || !user.isActive) {
           throw new UnauthenticatedError();
         }
-        if (Array.isArray(authOpt) && !authOpt.includes(user.role)) {
-          throw new ForbiddenError();
-        }
+        // Staff without completed MFA are stopped before any role decision, so the answer never
+        // reveals which staff routes their role could use (FT-21).
         // Prefer options.route (reliable in unit/integration callRoute) over request URL.
         const path = options.route ?? new URL(request.url).pathname;
         const mfaExempt =
@@ -193,7 +233,13 @@ export function withApi<
         ) {
           throw new MfaRequiredError();
         }
-        if (options.stepUp) {
+        if (Array.isArray(authOpt) && !authOpt.includes(user.role)) {
+          throw new ForbiddenError();
+        }
+        if (options.action && !canAny(user, options.action)) {
+          throw new ForbiddenError();
+        }
+        if (options.stepUp || (options.action && requiresStepUp(options.action))) {
           const stepUpAt = user.stepUpAt?.getTime() ?? 0;
           if (!stepUpAt || Date.now() - stepUpAt > STEP_UP_TTL_MS) {
             throw new StepUpRequiredError();
@@ -207,7 +253,7 @@ export function withApi<
       }
 
       // 6. Origin check — state-changing methods only
-      if (["POST", "PATCH", "PUT", "DELETE"].includes(request.method)) {
+      if (!options.webhook && ["POST", "PATCH", "PUT", "DELETE"].includes(request.method)) {
         const origin = request.headers.get("origin");
         if (!origin || origin !== getEnv().APP_ORIGIN) {
           throw new ForbiddenError();
@@ -253,6 +299,9 @@ export function withApi<
         body = parsed.data as typeof body;
       }
 
+      // Webhook mode: read the exact bytes once (size-limited) for signature verification.
+      const rawBody = options.webhook ? await readBodyText() : "";
+
       const response = await handler({
         request,
         requestId,
@@ -260,6 +309,7 @@ export function withApi<
         params,
         query,
         body,
+        rawBody,
       });
 
       status = response.status;

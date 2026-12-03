@@ -45,12 +45,17 @@ npm run stripe:sync-plans         # test-mode Products/Prices from our plans (ne
 npm run dev                       # http://localhost:3000 — GET /api/health → {"status":"ok"}
 ```
 
-Arriving in later phases (the scripts exist and say so until then):
+Operations:
 
 ```bash
-stripe listen --forward-to localhost:3000/api/webhooks/stripe   # FJ7: copy the whsec_ into .env
-npm run evidence:collect          # FJ14: SOC 2-style evidence exports
+stripe listen --forward-to localhost:3000/api/webhooks/stripe   # local webhooks; copy the whsec_ into .env
+npm run worker:webhooks           # one-shot drain of the webhook inbox + outbox (the server also polls, ADR-006)
+npm run job:grace                 # GRACE -> SUSPENDED after the grace period (re-checks Stripe)
+npm run job:reconcile             # entitlement vs Stripe; mismatches recorded for Finance
+npm run evidence:collect          # SOC 2-style evidence -> evidence-exports/<date>/ (git-ignored)
 ```
+
+Real Stripe test-mode smoke checks (opt-in): set `STRIPE_LIVE_TESTS=1` and `STRIPE_TEST_MODE_KEY=rk_test_…` in your shell, then `npm run test:stripe`.
 
 ### Tests
 
@@ -62,6 +67,9 @@ npm test                          # unit + integration
 npm run test:security             # security suite (FT-xx tests land here)
 npm run audit:verify              # audit hash-chain check
 npm run check:schema              # FT-04: no column can hold card data or a raw payload
+npm run check:repo                # FT-28: no card numbers or Stripe secrets in tracked files
+npm run ft:dashboard              # regenerates docs/qa/ft-dashboard.md (FT-01..FT-30 results)
+npm run test:coverage:policy      # policy/fintech.ts must stay at 100% branch coverage
 npm run docker:test:down
 ```
 
