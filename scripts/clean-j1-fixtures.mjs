@@ -31,13 +31,53 @@ function sleepSync(ms) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
+const J1_LOCK_STALE_MS = 10 * 60 * 1000;
+
+function pidAlive(pid) {
+  if (!Number.isFinite(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Drop a crashed / abandoned `.j1-boundary.lock` (age or dead PID). */
+function clearStaleJ1Lock() {
+  if (!fs.existsSync(lockPath)) return false;
+  try {
+    const raw = fs.readFileSync(lockPath, "utf8");
+    const [pidLine, tsLine] = raw.trim().split(/\r?\n/);
+    const pid = Number(pidLine);
+    const writtenAt = Number(tsLine);
+    const age = Number.isFinite(writtenAt)
+      ? Date.now() - writtenAt
+      : Date.now() - fs.statSync(lockPath).mtimeMs;
+    if (age > J1_LOCK_STALE_MS || !pidAlive(pid)) {
+      fs.unlinkSync(lockPath);
+      return true;
+    }
+  } catch {
+    try {
+      fs.unlinkSync(lockPath);
+      return true;
+    } catch {
+      /* ignore */
+    }
+  }
+  return false;
+}
+
 /** Wait until J1-T3 releases `.j1-boundary.lock` (or timeout). */
 export function waitForJ1Lock(opts = {}) {
   const waitMs = Number(opts.waitMs ?? process.env.J1_LOCK_WAIT_MS ?? 300_000);
   const pollMs = Number(opts.pollMs ?? 500);
   const deadline = Date.now() + waitMs;
+  clearStaleJ1Lock();
   while (fs.existsSync(lockPath) && Date.now() < deadline) {
     sleepSync(pollMs);
+    clearStaleJ1Lock();
   }
   if (fs.existsSync(lockPath)) {
     throw new Error(

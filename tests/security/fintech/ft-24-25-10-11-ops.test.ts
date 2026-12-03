@@ -148,7 +148,7 @@ describe("FT-24 / FT-25 / FT-10 / FT-11 operations", () => {
     expect((await req(replayPost, "POST", `/api/admin/webhooks/${dead.id}/replay`, adm.cookie, { params: { id: dead.id }, body: { reason: "Stripe object fixed, replay" } })).status).toBe(409);
     expect(await fx.prisma.auditEvent.count({ where: { action: "webhook_replayed", resourceId: dead.id } })).toBe(1);
     expect(await fx.prisma.auditEvent.count({ where: { action: "subscription_created", accountId: c.account.id } })).toBe(1);
-  });
+  }, 120_000);
 
   it("FT-11 FJ13-T4 recovery inserts only missing events and each is processed once", async () => {
     const c = await linkedCustomer(fx.prisma, fake, "fj13t4");

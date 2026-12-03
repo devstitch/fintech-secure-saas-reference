@@ -9,6 +9,8 @@ import {
   formLabelClass,
   formStackClass,
 } from "@/components/auth/form-styles";
+import { PasswordField } from "@/components/auth/password-field";
+import { IconArrowForward } from "@/components/landing/icons";
 
 export function RegisterForm() {
   const [email, setEmail] = useState("");
@@ -47,28 +49,28 @@ export function RegisterForm() {
           onChange={(e) => setEmail(e.target.value)}
         />
       </label>
-      <label className={formLabelClass}>
-        Password
-        <input
-          className={formInputClass}
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          required
-          minLength={12}
-          maxLength={128}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-      </label>
+      <PasswordField
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        autoComplete="new-password"
+        hint="At least 12 characters. Use synthetic @example.test emails only."
+        data-testid="register-password"
+      />
       {error ? (
         <p className={formErrorClass} role="alert">
           {error}
         </p>
       ) : null}
       <button className={formButtonClass} type="submit" disabled={pending}>
+        <IconArrowForward size={18} />
         {pending ? "Creating account…" : "Create account"}
       </button>
+      <p className="m-0 text-center text-sm text-landing-muted">
+        Already registered?{" "}
+        <a className="font-semibold text-landing-ink underline-offset-2 hover:underline" href="/login">
+          Sign in
+        </a>
+      </p>
     </form>
   );
 }

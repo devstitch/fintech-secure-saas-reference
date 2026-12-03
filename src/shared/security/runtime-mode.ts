@@ -4,3 +4,4 @@
  * Next.js inlines it at build time. No secrets, nothing else.
  */
 export const isDevelopment: boolean = process.env.NODE_ENV === "development";
+export const isProduction: boolean = process.env.NODE_ENV === "production";

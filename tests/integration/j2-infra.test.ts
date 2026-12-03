@@ -35,27 +35,27 @@ describe("J2 local infrastructure", () => {
     expect(dockerignore).toMatch(/^\.next$/m);
   });
 
-  // Prefer APP_IMAGE (CI sets fintech-secure-saas:ci). Locally, reuse that tag if the
-  // image already exists so `npm test` does not skip after a one-time `docker build`.
-  // Without an image the test is reported as *skipped* (never a silent pass); with it,
-  // a missing image or failed inspect fails the test (F-20).
-  const defaultImage = "fintech-secure-saas:ci";
-  function resolveAppImage(): string | undefined {
-    if (process.env.APP_IMAGE) return process.env.APP_IMAGE;
-    try {
-      execFileSync("docker", ["image", "inspect", defaultImage, "--format", "{{.Id}}"], {
-        encoding: "utf8",
-        stdio: ["ignore", "pipe", "ignore"],
-      });
-      return defaultImage;
-    } catch {
-      return undefined;
-    }
-  }
-  const image = resolveAppImage();
+  // The image is built in the CI `container` job, which runs this test with
+  // APP_IMAGE=fintech-secure-saas:ci. Without the env var the test is reported as *skipped*
+  // (never a silent pass); with it, a missing image or failed inspect fails the test (F-20).
+  // Do not auto-detect a local tag — a retagged foreign image would falsely pass.
+  const image = process.env.APP_IMAGE;
   it.skipIf(!image)(
     "J2-T4 built image runs as non-root (record the docker inspect result)",
     () => {
+      const label = execFileSync(
+        "docker",
+        [
+          "image",
+          "inspect",
+          image!,
+          "--format",
+          "{{index .Config.Labels \"com.devstitch.fintech-secure-saas\"}}",
+        ],
+        { encoding: "utf8" },
+      ).trim();
+      expect(label).toBe("1");
+
       const user = execFileSync(
         "docker",
         ["image", "inspect", image!, "--format", "{{.Config.User}}"],

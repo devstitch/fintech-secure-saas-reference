@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { ApiRequestError, apiJson } from "@/client/api";
 import { dangerousActionHeaders } from "@/client/errors";
 import { DangerousActionDialog } from "@/components/security/dangerous-action-dialog";
@@ -11,6 +12,8 @@ const STAFF_ROLES = ["SUPPORT", "FINANCE", "ADMIN"] as const;
 type UsersTableProps = {
   initialUsers: AdminUserRow[];
   currentUserId: string;
+  initialPage?: number;
+  pageSize?: number;
 };
 
 type PendingAction =
@@ -18,8 +21,25 @@ type PendingAction =
   | { kind: "deactivate"; id: string }
   | { kind: "mfa-reset"; id: string };
 
-export function UsersTable({ initialUsers, currentUserId }: UsersTableProps) {
+export function UsersTable({
+  initialUsers,
+  currentUserId,
+  initialPage = 1,
+  pageSize = 6,
+}: UsersTableProps) {
+  const router = useRouter();
   const [users, setUsers] = useState(initialUsers);
+
+  useEffect(() => {
+    setUsers(initialUsers);
+  }, [initialUsers]);
+
+  function pushPage(page: number) {
+    const params = new URLSearchParams();
+    params.set("page", String(page));
+    params.set("size", String(pageSize));
+    router.push(`/admin/users?${params.toString()}`);
+  }
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [needsStepUp, setNeedsStepUp] = useState(false);
@@ -238,6 +258,30 @@ export function UsersTable({ initialUsers, currentUserId }: UsersTableProps) {
             })}
           </tbody>
         </table>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          className="inline-flex cursor-pointer items-center rounded-md border border-border bg-surface px-3 py-2 text-sm font-semibold disabled:opacity-50"
+          disabled={initialPage <= 1}
+          data-testid="users-prev"
+          onClick={() => pushPage(Math.max(1, initialPage - 1))}
+        >
+          Previous
+        </button>
+        <span className="self-center text-sm text-muted" data-testid="users-page">
+          Page {initialPage}
+        </span>
+        <button
+          type="button"
+          className="inline-flex cursor-pointer items-center rounded-md border border-border bg-surface px-3 py-2 text-sm font-semibold disabled:opacity-50"
+          disabled={initialUsers.length < pageSize}
+          data-testid="users-next"
+          onClick={() => pushPage(initialPage + 1)}
+        >
+          Next
+        </button>
       </div>
     </div>
   );

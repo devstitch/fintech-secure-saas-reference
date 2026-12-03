@@ -10,7 +10,7 @@ function brandLabel(brand: string): string {
 export function CardDisplay({ card }: { card: CustomerCardDisplay | null }) {
   if (!card) {
     return (
-      <p className="m-0 text-muted" data-testid="card-display" data-card="none">
+      <p className="m-0 text-landing-muted" data-testid="card-display" data-card="none">
         No payment method on file.
       </p>
     );
@@ -20,7 +20,7 @@ export function CardDisplay({ card }: { card: CustomerCardDisplay | null }) {
 
   return (
     <p
-      className="m-0 text-ink"
+      className="m-0 font-semibold text-landing-ink"
       data-testid="card-display"
       data-card-brand={card.brand}
       data-card-last4={card.last4}

@@ -1,3 +1,4 @@
+import { IconShieldLock } from "@/components/landing/icons";
 import { RoleBadge } from "@/components/shell/role-badge";
 import { RoleNav } from "@/components/shell/role-nav";
 import { cn } from "@/lib/cn";
@@ -62,16 +63,35 @@ export function AppHeader({
           <span data-testid="staff-header-label">{staffLabel(role)}</span>
         </div>
       ) : null}
-      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-b border-border bg-surface px-[clamp(1rem,3vw,2.5rem)] py-3.5">
+      <div
+        className={
+          staff
+            ? "flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-b border-border bg-surface px-[clamp(1rem,3vw,2.5rem)] py-3.5"
+            : "flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-b border-landing-outline-variant bg-landing-surface-lowest px-[clamp(1rem,3vw,2.5rem)] py-3.5"
+        }
+      >
         <a
-          className="font-display text-lg font-semibold text-ink no-underline hover:text-ink"
+          className={
+            staff
+              ? "font-display text-lg font-semibold text-ink no-underline hover:text-ink"
+              : "inline-flex min-w-0 items-center gap-3 font-landing text-base font-semibold text-landing-ink no-underline hover:text-landing-ink"
+          }
           href={homePathForRole(role)}
         >
+          {staff ? null : (
+            <span
+              className="grid size-8 shrink-0 place-items-center rounded-md bg-landing-primary text-landing-on-primary"
+              aria-hidden="true"
+            >
+              <IconShieldLock size={18} />
+            </span>
+          )}
           FinTech Secure SaaS
         </a>
         <div className="flex items-center gap-3">
           <RoleBadge role={role} />
-          <RoleNav role={role} currentPath={currentPath} />
+          {/* Customer nav lives in the sidebar; staff keep top nav. */}
+          {staff ? <RoleNav role={role} currentPath={currentPath} /> : null}
         </div>
       </div>
       <p className="sr-only">{title}</p>

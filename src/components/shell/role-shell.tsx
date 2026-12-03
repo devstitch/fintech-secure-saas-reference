@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AppHeader } from "@/components/shell/app-header";
+import { AppDashboardShell } from "@/components/shell/app-dashboard-shell";
 import type { AppRole } from "@/shared/roles";
 
 export function RoleShell({
@@ -14,9 +14,8 @@ export function RoleShell({
   children: ReactNode;
 }) {
   return (
-    <div data-testid="role-shell" data-role={role} data-title={title}>
-      <AppHeader role={role} title={title} currentPath={currentPath} />
-      <main className="max-w-6xl px-[clamp(1rem,3vw,2.5rem)] py-6">{children}</main>
-    </div>
+    <AppDashboardShell role={role} title={title} currentPath={currentPath}>
+      {children}
+    </AppDashboardShell>
   );
 }

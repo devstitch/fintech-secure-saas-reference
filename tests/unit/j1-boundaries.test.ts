@@ -10,14 +10,18 @@ const forbiddenClient = path.join(root, "src/components/_j1_t3_client.tsx");
 const pagePath = path.join(root, "src/app/page.tsx");
 const lockPath = path.join(root, ".j1-boundary.lock");
 
-const CANONICAL_PAGE = `// Placeholder home page from FJ1. The UI workstream (FH1/FH2) replaces it with the pricing shell.
-export default function HomePage() {
-  return (
-    <main>
-      <h1>FinTech Secure SaaS</h1>
-      <p>Stripe test mode only. Synthetic data only.</p>
-    </main>
-  );
+const CANONICAL_PAGE = `import type { Metadata } from "next";
+import { LandingPage } from "@/components/landing/landing-page";
+import { getPricingPageData } from "@/server/queries/billing";
+
+export const metadata: Metadata = {
+  title: "FinTech Secure SaaS",
+  description: "Subscription billing governed by signed server state. Stripe test mode only.",
+};
+
+export default async function HomePage() {
+  const plans = await getPricingPageData();
+  return <LandingPage plans={plans} />;
 }
 `;
 
@@ -32,6 +36,10 @@ async function loadBuildTreeLock(): Promise<BuildTreeLock> {
   ) as Promise<BuildTreeLock>;
 }
 
+/** Only release `.next-build.lock` when this process acquired it (never steal build-local's). */
+let heldBuildLock = false;
+let releaseBuildTreeLockFn: (() => void) | null = null;
+
 function removeIfExists(file: string) {
   if (fs.existsSync(file)) fs.unlinkSync(file);
 }
@@ -44,24 +52,21 @@ function restoreTree() {
   removeIfExists(lockPath);
 }
 
-function emergencyCleanup() {
-  restoreTree();
+function releaseHeldBuildLock() {
+  if (!heldBuildLock) return;
+  heldBuildLock = false;
   try {
-    removeIfExists(path.join(root, ".next-build.lock"));
+    releaseBuildTreeLockFn?.();
   } catch {
     /* ignore */
   }
+  releaseBuildTreeLockFn = null;
 }
 
-// Crash / interrupt safety: never leave probes (or the shared build lock) behind.
-process.on("exit", emergencyCleanup);
-process.on("SIGINT", () => {
-  emergencyCleanup();
-  process.exit(130);
-});
-process.on("SIGTERM", () => {
-  emergencyCleanup();
-  process.exit(143);
+// Crash / interrupt safety: scrub probes only. Do not unlink another process's build lock.
+process.on("exit", () => {
+  restoreTree();
+  releaseHeldBuildLock();
 });
 
 beforeEach(() => {
@@ -70,10 +75,12 @@ beforeEach(() => {
 
 afterEach(() => {
   restoreTree();
+  releaseHeldBuildLock();
 });
 
 afterAll(() => {
   restoreTree();
+  releaseHeldBuildLock();
 });
 
 describe("J1 import boundary tooling", () => {
@@ -119,7 +126,9 @@ describe("J1 import boundary tooling", () => {
       // Hold the same lock as build-local for the whole probe window, and signal
       // clean-j1 / prebuild via .j1-boundary.lock.
       acquireBuildTreeLock({ label: "j1-t3" });
-      fs.writeFileSync(lockPath, `${process.pid}\n`, "utf8");
+      heldBuildLock = true;
+      releaseBuildTreeLockFn = releaseBuildTreeLock;
+      fs.writeFileSync(lockPath, `${process.pid}\n${Date.now()}\n`, "utf8");
 
       let failed = false;
       let output = "";
@@ -159,7 +168,7 @@ describe("J1 import boundary tooling", () => {
         output = `${err.stdout ?? ""}${err.stderr ?? ""}${err.message ?? ""}`;
       } finally {
         restoreTree();
-        releaseBuildTreeLock();
+        releaseHeldBuildLock();
       }
 
       expect(failed).toBe(true);

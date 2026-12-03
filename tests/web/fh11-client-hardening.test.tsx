@@ -32,9 +32,10 @@ const CANARIES = [
   "NPI-CANARY-NAME",
   "npi.canary@sec.example.test",
   "4242424242424242",
-  "sk_live_Ab3Cd5Ef7Gh9",
-  "rk_live_QxYz12345678",
-  "whsec_supersecretvalue",
+  // All-x dummies pass check:repo; still enough shape to catch a client leak.
+  "sk_live_xxxxxxxxxxxxxxx",
+  "rk_live_xxxxxxxxxxxxxxx",
+  "whsec_xxxxxxxxxxxxxxx",
   "STRIPE_SECRET_KEY",
 ] as const;
 

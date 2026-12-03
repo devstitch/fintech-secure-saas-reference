@@ -70,7 +70,7 @@ export function CancelSubscriptionDialog({
     return (
       <button
         type="button"
-        className="inline-flex cursor-pointer items-center rounded-md border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink"
+        className="inline-flex cursor-pointer items-center rounded-md border border-landing-outline-variant bg-landing-surface-lowest px-4 py-2.5 text-sm font-semibold text-landing-ink hover:bg-white"
         data-testid="cancel-open"
         onClick={() => {
           setOpen(true);

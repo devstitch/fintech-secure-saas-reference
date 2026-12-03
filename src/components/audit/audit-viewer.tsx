@@ -19,6 +19,8 @@ type AuditViewerProps = {
   initialActorId?: string;
   initialFrom?: string;
   initialTo?: string;
+  initialPage?: number;
+  pageSize?: number;
   basePath: "/admin/audit" | "/finance/audit";
 };
 
@@ -34,6 +36,8 @@ export function AuditViewer({
   initialActorId = "",
   initialFrom = "",
   initialTo = "",
+  initialPage = 1,
+  pageSize = 50,
   basePath,
 }: AuditViewerProps) {
   const router = useRouter();
@@ -51,14 +55,24 @@ export function AuditViewer({
     return true;
   });
 
-  function onFilter(event: FormEvent) {
-    event.preventDefault();
+  function buildParams(page: number): URLSearchParams {
     const params = new URLSearchParams();
     if (action.trim()) params.set("action", action.trim());
     if (actorId.trim()) params.set("actorId", actorId.trim());
     if (from) params.set("from", `${from}T00:00:00.000Z`);
     if (to) params.set("to", `${to}T23:59:59.999Z`);
-    router.push(`${basePath}?${params.toString()}`);
+    params.set("page", String(page));
+    params.set("size", String(pageSize));
+    return params;
+  }
+
+  function pushPage(page: number) {
+    router.push(`${basePath}?${buildParams(page).toString()}`);
+  }
+
+  function onFilter(event: FormEvent) {
+    event.preventDefault();
+    pushPage(1);
   }
 
   return (
@@ -199,6 +213,30 @@ export function AuditViewer({
           })}
         </ul>
       )}
+
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          className="inline-flex cursor-pointer items-center rounded-md border border-border bg-surface px-3 py-2 text-sm font-semibold disabled:opacity-50"
+          disabled={initialPage <= 1}
+          data-testid="audit-prev"
+          onClick={() => pushPage(Math.max(1, initialPage - 1))}
+        >
+          Previous
+        </button>
+        <span className="self-center text-sm text-muted" data-testid="audit-page">
+          Page {initialPage}
+        </span>
+        <button
+          type="button"
+          className="inline-flex cursor-pointer items-center rounded-md border border-border bg-surface px-3 py-2 text-sm font-semibold disabled:opacity-50"
+          disabled={initialEvents.length < pageSize}
+          data-testid="audit-next"
+          onClick={() => pushPage(initialPage + 1)}
+        >
+          Next
+        </button>
+      </div>
     </div>
   );
 }

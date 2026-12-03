@@ -18,7 +18,11 @@ export function RoleNav({
               <a
                 href={item.href}
                 aria-current={current ? "page" : undefined}
-                className="font-semibold text-ink no-underline hover:text-accent hover:underline aria-[current=page]:text-accent aria-[current=page]:underline"
+                className={
+                  role === "CUSTOMER"
+                    ? "text-sm font-medium text-landing-muted no-underline hover:text-landing-ink aria-[current=page]:text-landing-ink aria-[current=page]:underline"
+                    : "font-semibold text-ink no-underline hover:text-accent hover:underline aria-[current=page]:text-accent aria-[current=page]:underline"
+                }
               >
                 {item.label}
               </a>

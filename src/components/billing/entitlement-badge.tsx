@@ -3,19 +3,19 @@ import { cn } from "@/lib/cn";
 function styleFor(entitlement: string): string {
   switch (entitlement) {
     case "PENDING_ACTIVATION":
-      return "bg-sky-50 text-sky-900 border-sky-200";
+      return "bg-landing-primary-container text-landing-on-primary-container";
     case "ACTIVE":
-      return "bg-emerald-50 text-emerald-900 border-emerald-200";
+      return "bg-landing-success-container text-landing-on-success";
     case "GRACE":
-      return "bg-amber-50 text-amber-950 border-amber-300";
+      return "bg-landing-warning-container text-landing-on-warning";
     case "SUSPENDED":
-      return "bg-red-50 text-red-900 border-red-200";
+      return "bg-red-50 text-red-900";
     case "CANCELS_AT_PERIOD_END":
-      return "bg-orange-50 text-orange-950 border-orange-200";
+      return "bg-orange-50 text-orange-950";
     case "CANCELLED":
-      return "bg-zinc-100 text-zinc-700 border-zinc-300";
+      return "bg-landing-surface-mid text-landing-muted";
     default:
-      return "bg-bg text-muted border-border";
+      return "bg-landing-surface-mid text-landing-muted";
   }
 }
 
@@ -44,7 +44,7 @@ export function EntitlementBadge({ entitlement }: { entitlement: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-wide",
+        "inline-flex items-center rounded-full px-3 py-1.5 text-sm font-semibold tracking-wide",
         styleFor(entitlement),
       )}
       data-testid="entitlement-badge"

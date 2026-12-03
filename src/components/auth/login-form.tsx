@@ -9,6 +9,8 @@ import {
   formLabelClass,
   formStackClass,
 } from "@/components/auth/form-styles";
+import { PasswordField } from "@/components/auth/password-field";
+import { IconArrowForward } from "@/components/landing/icons";
 import { homePathForRole, isAppRole, type AppRole } from "@/shared/roles";
 import { safeNextPath } from "@/shared/security/safe-next-path";
 
@@ -68,28 +70,27 @@ export function LoginForm({ nextPath }: { nextPath?: string | null }) {
           onChange={(e) => setEmail(e.target.value)}
         />
       </label>
-      <label className={formLabelClass}>
-        Password
-        <input
-          className={formInputClass}
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          minLength={12}
-          maxLength={128}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-      </label>
+      <PasswordField
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        autoComplete="current-password"
+        data-testid="login-password"
+      />
       {error ? (
         <p className={formErrorClass} role="alert">
           {error}
         </p>
       ) : null}
       <button className={formButtonClass} type="submit" disabled={pending}>
+        <IconArrowForward size={18} />
         {pending ? "Signing in…" : "Sign in"}
       </button>
+      <p className="m-0 text-center text-sm text-landing-muted">
+        No account yet?{" "}
+        <a className="font-semibold text-landing-ink underline-offset-2 hover:underline" href="/register">
+          Create one
+        </a>
+      </p>
     </form>
   );
 }

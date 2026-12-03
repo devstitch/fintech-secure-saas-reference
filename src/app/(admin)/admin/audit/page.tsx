@@ -25,9 +25,9 @@ export default async function AdminAuditPage(props: PageProps) {
     from: first(raw.from) || undefined,
     to: first(raw.to) || undefined,
     page: first(raw.page) || "1",
-    size: first(raw.size) || "50",
+    size: first(raw.size) || "6",
   });
-  const query = parsed.success ? parsed.data : { page: 1, size: 50 };
+  const query = parsed.success ? parsed.data : { page: 1, size: 6 };
   const { events, chain } = await getAuditPageData(query);
 
   return (
@@ -39,6 +39,8 @@ export default async function AdminAuditPage(props: PageProps) {
       initialActorId={query.actorId ?? ""}
       initialFrom={query.from}
       initialTo={query.to}
+      initialPage={query.page}
+      pageSize={query.size}
       basePath="/admin/audit"
     />
   );

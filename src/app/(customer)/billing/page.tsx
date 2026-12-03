@@ -4,7 +4,7 @@ import { getBillingPageData } from "@/server/queries/billing";
 import type { CustomerBillingView, CustomerInvoiceRow } from "@/shared/types/billing";
 
 export const metadata: Metadata = {
-  title: "Billing",
+  title: "Billing dashboard",
 };
 
 export default async function BillingPage() {

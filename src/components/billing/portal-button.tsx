@@ -26,7 +26,7 @@ export function PortalButton({ label = "Update payment method" }: { label?: stri
     <div data-testid="portal-button">
       <button
         type="button"
-        className="inline-flex cursor-pointer items-center rounded-md border-0 bg-accent px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-65"
+        className="inline-flex cursor-pointer items-center gap-2 rounded-md border-0 bg-landing-primary px-4 py-3 text-sm font-semibold text-landing-on-primary hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-65"
         disabled={pending}
         onClick={onClick}
       >
