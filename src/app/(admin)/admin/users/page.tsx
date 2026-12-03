@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { UsersTable } from "@/components/admin/UsersTable";
+import { UsersTable } from "@/components/admin/users-table";
 import { getAdminUsersPageData } from "@/server/queries/admin";
 
 export const metadata: Metadata = {

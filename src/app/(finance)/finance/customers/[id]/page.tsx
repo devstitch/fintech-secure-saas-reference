@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FinanceCustomerDetail } from "@/components/finance/FinanceCustomerDetail";
+import { FinanceCustomerDetail } from "@/components/finance/finance-customer-detail";
 import { getFinanceCustomerPageData } from "@/server/queries/finance";
 
 export const metadata: Metadata = {

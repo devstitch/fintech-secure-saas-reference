@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { RoleShell } from "@/components/shell/RoleShell";
+import { RoleShell } from "@/components/shell/role-shell";
 import { getSessionUser, requireRole } from "@/server/auth/get-session-user";
 import { AREA_TITLES } from "@/shared/roles";
 

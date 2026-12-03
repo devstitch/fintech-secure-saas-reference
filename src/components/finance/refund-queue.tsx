@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ApproveRefundDialog } from "@/components/finance/ApproveRefundDialog";
-import { RejectRefundDialog } from "@/components/finance/RejectRefundDialog";
+import { ApproveRefundDialog } from "@/components/finance/approve-refund-dialog";
+import { RejectRefundDialog } from "@/components/finance/reject-refund-dialog";
 import { formatDisplayDate } from "@/lib/format-date";
 import { formatCents } from "@/lib/money";
 import type { FinanceRefundQueueItem } from "@/shared/types/finance";

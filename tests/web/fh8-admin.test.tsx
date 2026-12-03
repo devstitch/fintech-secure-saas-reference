@@ -2,10 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { EntitlementOverrideForm } from "@/components/admin/EntitlementOverrideForm";
-import { ManualOverrideBadge } from "@/components/admin/ManualOverrideBadge";
-import { UsersTable } from "@/components/admin/UsersTable";
-import { WebhooksPanel } from "@/components/admin/WebhooksPanel";
+import { EntitlementOverrideForm } from "@/components/admin/entitlement-override-form";
+import { ManualOverrideBadge } from "@/components/admin/manual-override-badge";
+import { UsersTable } from "@/components/admin/users-table";
+import { WebhooksPanel } from "@/components/admin/webhooks-panel";
 import type { AdminAccountPage, AdminUserRow, AdminWebhookEvent } from "@/shared/types/admin";
 
 const root = path.resolve(__dirname, "../..");
@@ -66,11 +66,11 @@ describe("FH8 admin console", () => {
     expect(html).not.toContain("4242");
 
     const adminFiles = [
-      "src/components/admin/EntitlementOverrideForm.tsx",
-      "src/components/admin/UsersTable.tsx",
-      "src/components/admin/WebhooksPanel.tsx",
-      "src/components/admin/AccessReviewPanel.tsx",
-      "src/components/admin/ManualOverrideBadge.tsx",
+      "src/components/admin/entitlement-override-form.tsx",
+      "src/components/admin/users-table.tsx",
+      "src/components/admin/webhooks-panel.tsx",
+      "src/components/admin/access-review-panel.tsx",
+      "src/components/admin/manual-override-badge.tsx",
       "src/app/(admin)/admin/page.tsx",
       "src/shared/types/admin.ts",
     ];

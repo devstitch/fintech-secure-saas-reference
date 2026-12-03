@@ -1,9 +1,9 @@
-import { LandingFooter } from "@/components/landing/LandingFooter";
-import { LandingHeader } from "@/components/landing/LandingHeader";
-import { LandingHero } from "@/components/landing/LandingHero";
-import { PlansSection } from "@/components/landing/PlansSection";
-import type { LandingPlan } from "@/components/landing/PlanCard";
-import { RolesStrip } from "@/components/landing/RolesStrip";
+import { LandingFooter } from "@/components/landing/landing-footer";
+import { LandingHeader } from "@/components/landing/landing-header";
+import { LandingHero } from "@/components/landing/landing-hero";
+import { PlansSection } from "@/components/landing/plans-section";
+import type { LandingPlan } from "@/components/landing/plan-card";
+import { RolesStrip } from "@/components/landing/roles-strip";
 
 type LandingPageProps = {
   plans: LandingPlan[];

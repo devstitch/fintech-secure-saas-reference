@@ -1,9 +1,9 @@
 "use client";
 
-import { EntitlementBadge } from "@/components/billing/EntitlementBadge";
-import { RefundRequestForm } from "@/components/support/RefundRequestForm";
-import { SupportCancelDialog } from "@/components/support/SupportCancelDialog";
-import { TroubleshootingPanel } from "@/components/support/TroubleshootingPanel";
+import { EntitlementBadge } from "@/components/billing/entitlement-badge";
+import { RefundRequestForm } from "@/components/support/refund-request-form";
+import { SupportCancelDialog } from "@/components/support/support-cancel-dialog";
+import { TroubleshootingPanel } from "@/components/support/troubleshooting-panel";
 import { formatDisplayDate } from "@/lib/format-date";
 import type { SupportCustomerView } from "@/shared/types/support";
 

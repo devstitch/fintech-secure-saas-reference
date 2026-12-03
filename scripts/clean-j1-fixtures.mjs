@@ -4,16 +4,19 @@
  *
  * When `.j1-boundary.lock` is present (J1-T3 mid-flight), wait so a parallel
  * `npm run build` does not compile the probe files.
+ *
+ * Exportable: `import { cleanJ1Fixtures } from "./clean-j1-fixtures.mjs"` from build-local.
  */
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const root = process.cwd();
 const lockPath = path.join(root, ".j1-boundary.lock");
 const componentsDir = path.join(root, "src", "components");
 const pagePath = path.join(root, "src", "app", "page.tsx");
 
-const CANONICAL_PAGE = `// Placeholder home page from FJ1. The UI workstream (FH1/FH2) replaces it with the pricing shell.
+export const CANONICAL_PAGE = `// Placeholder home page from FJ1. The UI workstream (FH1/FH2) replaces it with the pricing shell.
 export default function HomePage() {
   return (
     <main>
@@ -24,47 +27,100 @@ export default function HomePage() {
 }
 `;
 
-const waitMs = Number(process.env.J1_LOCK_WAIT_MS ?? 300_000);
-const pollMs = 500;
-const deadline = Date.now() + waitMs;
-
 function sleepSync(ms) {
-  const end = Date.now() + ms;
-  while (Date.now() < end) {
-    /* poll lock */
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+/** Wait until J1-T3 releases `.j1-boundary.lock` (or timeout). */
+export function waitForJ1Lock(opts = {}) {
+  const waitMs = Number(opts.waitMs ?? process.env.J1_LOCK_WAIT_MS ?? 300_000);
+  const pollMs = Number(opts.pollMs ?? 500);
+  const deadline = Date.now() + waitMs;
+  while (fs.existsSync(lockPath) && Date.now() < deadline) {
+    sleepSync(pollMs);
+  }
+  if (fs.existsSync(lockPath)) {
+    throw new Error(
+      "clean-j1-fixtures: timed out waiting for .j1-boundary.lock (J1-T3 still running?). Retry after unit tests finish.",
+    );
   }
 }
 
-while (fs.existsSync(lockPath) && Date.now() < deadline) {
-  sleepSync(pollMs);
+/** Delete `_j1_*` probe files and restore page.tsx if it still imports them. */
+export function cleanJ1Fixtures(opts = {}) {
+  const log = opts.quiet
+    ? () => {}
+    : (msg) => {
+        console.log(msg);
+      };
+
+  if (opts.wait !== false) {
+    waitForJ1Lock(opts);
+  }
+
+  let removed = 0;
+
+  if (fs.existsSync(componentsDir)) {
+    for (const name of fs.readdirSync(componentsDir)) {
+      if (!/^_j1_.*\.(tsx|ts|jsx|js)$/.test(name)) continue;
+      fs.unlinkSync(path.join(componentsDir, name));
+      removed += 1;
+      log(`clean-j1-fixtures: removed src/components/${name}`);
+    }
+  }
+
+  if (fs.existsSync(pagePath)) {
+    const page = fs.readFileSync(pagePath, "utf8");
+    if (page.includes("_j1_t3_client") || /_j1_/.test(page)) {
+      fs.writeFileSync(pagePath, CANONICAL_PAGE, "utf8");
+      log("clean-j1-fixtures: restored src/app/page.tsx");
+    }
+  }
+
+  // Stale lock from a crashed J1-T3 — safe once wait finished / wait skipped.
+  if (fs.existsSync(lockPath) && opts.wait === false) {
+    try {
+      fs.unlinkSync(lockPath);
+      log("clean-j1-fixtures: removed stale .j1-boundary.lock");
+    } catch {
+      /* ignore */
+    }
+  }
+
+  if (removed === 0) {
+    log("clean-j1-fixtures: ok");
+  }
+
+  return removed;
 }
 
-if (fs.existsSync(lockPath)) {
-  console.error(
-    "clean-j1-fixtures: timed out waiting for .j1-boundary.lock (J1-T3 still running?). Retry after unit tests finish.",
-  );
-  process.exit(1);
-}
-
-let removed = 0;
-
-if (fs.existsSync(componentsDir)) {
-  for (const name of fs.readdirSync(componentsDir)) {
-    if (!/^_j1_.*\.(tsx|ts|jsx|js)$/.test(name)) continue;
-    fs.unlinkSync(path.join(componentsDir, name));
-    removed += 1;
-    console.log(`clean-j1-fixtures: removed src/components/${name}`);
+/** Fail fast if any J1 probe file is still present (call after clean). */
+export function assertNoJ1Fixtures() {
+  if (!fs.existsSync(componentsDir)) return;
+  const leftover = fs
+    .readdirSync(componentsDir)
+    .filter((name) => /^_j1_.*\.(tsx|ts|jsx|js)$/.test(name));
+  if (leftover.length) {
+    throw new Error(
+      `J1 probe fixtures still present under src/components: ${leftover.join(", ")}. Re-run clean-j1-fixtures.`,
+    );
+  }
+  if (fs.existsSync(pagePath)) {
+    const page = fs.readFileSync(pagePath, "utf8");
+    if (page.includes("_j1_")) {
+      throw new Error("src/app/page.tsx still references a J1 probe — restore the canonical page.");
+    }
   }
 }
 
-if (fs.existsSync(pagePath)) {
-  const page = fs.readFileSync(pagePath, "utf8");
-  if (page.includes("_j1_t3_client") || /_j1_/.test(page)) {
-    fs.writeFileSync(pagePath, CANONICAL_PAGE, "utf8");
-    console.log("clean-j1-fixtures: restored src/app/page.tsx");
-  }
-}
+const isMain =
+  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
-if (removed === 0) {
-  console.log("clean-j1-fixtures: ok");
+if (isMain) {
+  try {
+    cleanJ1Fixtures();
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : err);
+    process.exit(1);
+  }
 }

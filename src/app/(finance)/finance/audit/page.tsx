@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AuditViewer } from "@/components/audit/AuditViewer";
+import { AuditViewer } from "@/components/audit/audit-viewer";
 import { getAuditPageData } from "@/server/queries/audit";
 import { AuditQuery } from "@/shared/schemas";
 

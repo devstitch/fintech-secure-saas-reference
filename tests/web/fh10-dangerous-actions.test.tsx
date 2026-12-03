@@ -9,22 +9,22 @@ import {
   SAFE_NOT_FOUND_MESSAGE,
   mapClientError,
 } from "@/client/errors";
-import { CancelNowDialog } from "@/components/finance/CancelNowDialog";
-import { DangerousActionDialog } from "@/components/security/DangerousActionDialog";
+import { CancelNowDialog } from "@/components/finance/cancel-now-dialog";
+import { DangerousActionDialog } from "@/components/security/dangerous-action-dialog";
 
 const root = path.resolve(__dirname, "../..");
 
 const ACTION_FILES = [
-  "src/components/billing/CancelSubscriptionDialog.tsx",
-  "src/components/support/SupportCancelDialog.tsx",
-  "src/components/finance/CancelNowDialog.tsx",
-  "src/components/finance/ApproveRefundDialog.tsx",
-  "src/components/finance/RejectRefundDialog.tsx",
-  "src/components/finance/ReconciliationExport.tsx",
-  "src/components/admin/AccessReviewPanel.tsx",
-  "src/components/admin/UsersTable.tsx",
-  "src/components/admin/WebhooksPanel.tsx",
-  "src/components/admin/EntitlementOverrideForm.tsx",
+  "src/components/billing/cancel-subscription-dialog.tsx",
+  "src/components/support/support-cancel-dialog.tsx",
+  "src/components/finance/cancel-now-dialog.tsx",
+  "src/components/finance/approve-refund-dialog.tsx",
+  "src/components/finance/reject-refund-dialog.tsx",
+  "src/components/finance/reconciliation-export.tsx",
+  "src/components/admin/access-review-panel.tsx",
+  "src/components/admin/users-table.tsx",
+  "src/components/admin/webhooks-panel.tsx",
+  "src/components/admin/entitlement-override-form.tsx",
 ] as const;
 
 describe("FH10 dangerous actions + error mapping", () => {
@@ -38,7 +38,7 @@ describe("FH10 dangerous actions + error mapping", () => {
     for (const rel of ACTION_FILES) {
       const text = fs.readFileSync(path.join(root, rel), "utf8");
       expect(text, rel).toContain("DangerousActionDialog");
-      expect(text, rel).toMatch(/from ["']@\/components\/security\/DangerousActionDialog["']/);
+      expect(text, rel).toMatch(/from ["']@\/components\/security\/dangerous-action-dialog["']/);
     }
   });
 

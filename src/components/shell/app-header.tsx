@@ -1,5 +1,5 @@
-import { RoleBadge } from "@/components/shell/RoleBadge";
-import { RoleNav } from "@/components/shell/RoleNav";
+import { RoleBadge } from "@/components/shell/role-badge";
+import { RoleNav } from "@/components/shell/role-nav";
 import { cn } from "@/lib/cn";
 import {
   homePathForRole,

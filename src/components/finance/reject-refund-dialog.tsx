@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ApiRequestError, apiJson } from "@/client/api";
 import { dangerousActionHeaders } from "@/client/errors";
-import { DangerousActionDialog } from "@/components/security/DangerousActionDialog";
+import { DangerousActionDialog } from "@/components/security/dangerous-action-dialog";
 import { REFUND_REJECT_REASONS } from "@/shared/schemas/refunds";
 import type { FinanceRefundQueueItem } from "@/shared/types/finance";
 

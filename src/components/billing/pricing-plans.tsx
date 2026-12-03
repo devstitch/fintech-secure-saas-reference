@@ -1,4 +1,4 @@
-import { SubscribeButton } from "@/components/billing/SubscribeButton";
+import { SubscribeButton } from "@/components/billing/subscribe-button";
 import { formatCents } from "@/lib/money";
 import type { AppRole } from "@/shared/roles";
 

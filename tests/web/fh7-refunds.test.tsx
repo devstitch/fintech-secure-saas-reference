@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApproveRefundDialog } from "@/components/finance/ApproveRefundDialog";
-import { RefundQueue } from "@/components/finance/RefundQueue";
+import { ApproveRefundDialog } from "@/components/finance/approve-refund-dialog";
+import { RefundQueue } from "@/components/finance/refund-queue";
 import type { FinanceRefundQueueItem } from "@/shared/types/finance";
 
 const CURRENT_USER = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";

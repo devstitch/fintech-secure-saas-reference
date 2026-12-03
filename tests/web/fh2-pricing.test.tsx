@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SubscribeButton } from "@/components/billing/SubscribeButton";
+import { SubscribeButton } from "@/components/billing/subscribe-button";
 
 const root = path.resolve(__dirname, "../..");
 

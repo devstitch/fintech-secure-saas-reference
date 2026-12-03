@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BillingOverview } from "@/components/billing/BillingOverview";
+import { BillingOverview } from "@/components/billing/billing-overview";
 import { getBillingPageData } from "@/server/queries/billing";
 import type { CustomerBillingView, CustomerInvoiceRow } from "@/shared/types/billing";
 

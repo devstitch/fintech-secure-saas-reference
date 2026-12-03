@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ApiRequestError, apiJson } from "@/client/api";
 import { dangerousActionHeaders } from "@/client/errors";
-import { DangerousActionDialog } from "@/components/security/DangerousActionDialog";
+import { DangerousActionDialog } from "@/components/security/dangerous-action-dialog";
 import { formatDisplayDate } from "@/lib/format-date";
 import { formatCents, parseDollarsToCents } from "@/lib/money";
 import type { FinanceRefundQueueItem } from "@/shared/types/finance";

@@ -1,5 +1,5 @@
-import { PortalButton } from "@/components/billing/PortalButton";
-import { ReactivateButton } from "@/components/billing/ReactivateButton";
+import { PortalButton } from "@/components/billing/portal-button";
+import { ReactivateButton } from "@/components/billing/reactivate-button";
 import { formatDisplayDate } from "@/lib/format-date";
 import { cn } from "@/lib/cn";
 

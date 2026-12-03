@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { authCardClass, formErrorClass } from "@/components/auth/form-styles";
-import { LoginForm } from "@/components/auth/LoginForm";
+import { LoginForm } from "@/components/auth/login-form";
 import { safeNextPath } from "@/shared/security/safe-next-path";
 
 export const metadata: Metadata = {

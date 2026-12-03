@@ -9,10 +9,10 @@ import {
   assertSafeStorageKey,
   findExposureCanaries,
 } from "@/client/exposure";
-import { BillingOverview } from "@/components/billing/BillingOverview";
-import { CustomerLookup } from "@/components/support/CustomerLookup";
-import { SupportCustomerDetail } from "@/components/support/SupportCustomerDetail";
-import { EntitlementOverrideForm } from "@/components/admin/EntitlementOverrideForm";
+import { BillingOverview } from "@/components/billing/billing-overview";
+import { CustomerLookup } from "@/components/support/customer-lookup";
+import { SupportCustomerDetail } from "@/components/support/support-customer-detail";
+import { EntitlementOverrideForm } from "@/components/admin/entitlement-override-form";
 import {
   ADMIN_ACCOUNT_KEYS,
   ADMIN_FORBIDDEN_KEYS,
@@ -204,7 +204,7 @@ describe("FH11 client exposure hardening", () => {
     expect(adminPage).not.toMatch(/billingAddress|amountDueCents|hostedInvoiceUrl/);
 
     const bannerSource = fs.readFileSync(
-      path.join(root, "src/components/billing/EntitlementBanner.tsx"),
+      path.join(root, "src/components/billing/entitlement-banner.tsx"),
       "utf8",
     );
     expect(bannerSource).not.toMatch(/CustomerBillingView/);

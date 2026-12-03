@@ -35,10 +35,24 @@ describe("J2 local infrastructure", () => {
     expect(dockerignore).toMatch(/^\.next$/m);
   });
 
-  // The image is built in the CI `container` job, which runs this test with
-  // APP_IMAGE=fintech-secure-saas:ci. Without the env var the test is reported as *skipped*
-  // (never a silent pass); with it, a missing image or failed inspect fails the test (F-20).
-  const image = process.env.APP_IMAGE;
+  // Prefer APP_IMAGE (CI sets fintech-secure-saas:ci). Locally, reuse that tag if the
+  // image already exists so `npm test` does not skip after a one-time `docker build`.
+  // Without an image the test is reported as *skipped* (never a silent pass); with it,
+  // a missing image or failed inspect fails the test (F-20).
+  const defaultImage = "fintech-secure-saas:ci";
+  function resolveAppImage(): string | undefined {
+    if (process.env.APP_IMAGE) return process.env.APP_IMAGE;
+    try {
+      execFileSync("docker", ["image", "inspect", defaultImage, "--format", "{{.Id}}"], {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+      });
+      return defaultImage;
+    } catch {
+      return undefined;
+    }
+  }
+  const image = resolveAppImage();
   it.skipIf(!image)(
     "J2-T4 built image runs as non-root (record the docker inspect result)",
     () => {

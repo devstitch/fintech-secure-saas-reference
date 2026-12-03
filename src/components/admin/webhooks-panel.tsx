@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { ApiRequestError, apiJson } from "@/client/api";
 import { dangerousActionHeaders } from "@/client/errors";
-import { DangerousActionDialog } from "@/components/security/DangerousActionDialog";
+import { DangerousActionDialog } from "@/components/security/dangerous-action-dialog";
 import { formatDisplayDate } from "@/lib/format-date";
 import type { AdminWebhookEvent } from "@/shared/types/admin";
 

@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { ApiRequestError, apiJson } from "@/client/api";
-import { CancelSubscriptionDialog } from "@/components/billing/CancelSubscriptionDialog";
-import { CardDisplay } from "@/components/billing/CardDisplay";
-import { EntitlementBadge } from "@/components/billing/EntitlementBadge";
-import { EntitlementBanner } from "@/components/billing/EntitlementBanner";
-import { InvoiceTable } from "@/components/billing/InvoiceTable";
+import { CancelSubscriptionDialog } from "@/components/billing/cancel-subscription-dialog";
+import { CardDisplay } from "@/components/billing/card-display";
+import { EntitlementBadge } from "@/components/billing/entitlement-badge";
+import { EntitlementBanner } from "@/components/billing/entitlement-banner";
+import { InvoiceTable } from "@/components/billing/invoice-table";
 import { formatDisplayDate } from "@/lib/format-date";
 import type { CustomerBillingView, CustomerInvoiceRow } from "@/shared/types/billing";
 

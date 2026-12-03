@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { apiJson } from "@/client/api";
-import { EntitlementBadge } from "@/components/billing/EntitlementBadge";
-import { CancelNowDialog } from "@/components/finance/CancelNowDialog";
+import { EntitlementBadge } from "@/components/billing/entitlement-badge";
+import { CancelNowDialog } from "@/components/finance/cancel-now-dialog";
 import { formatDisplayDate, formatExpMonthYear } from "@/lib/format-date";
 import { formatCents } from "@/lib/money";
 import type { FinanceCustomerView, FinanceRefundRequestRow } from "@/shared/types/finance";

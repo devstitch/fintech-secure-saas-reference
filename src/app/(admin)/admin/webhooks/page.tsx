@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { WebhooksPanel } from "@/components/admin/WebhooksPanel";
+import { WebhooksPanel } from "@/components/admin/webhooks-panel";
 import { getAdminWebhooksPageData } from "@/server/queries/admin";
 import { WebhookHistoryQuery } from "@/shared/schemas";
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CustomerKycCard } from "@/components/kyc/CustomerKycCard";
+import { CustomerKycCard } from "@/components/kyc/customer-kyc-card";
 import { getCustomerKycPageData } from "@/server/queries/kyc";
 
 export const metadata: Metadata = {

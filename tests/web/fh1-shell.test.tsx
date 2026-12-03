@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { RoleShell } from "@/components/shell/RoleShell";
+import { RoleShell } from "@/components/shell/role-shell";
 import { AREA_TITLES, APP_ROLES, ROLE_LABELS, type AppRole } from "@/shared/roles";
 
 const notFound = vi.fn(() => {

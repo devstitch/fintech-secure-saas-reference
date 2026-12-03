@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PricingPlans } from "@/components/billing/PricingPlans";
+import { PricingPlans } from "@/components/billing/pricing-plans";
 import { getOptionalSessionUser } from "@/server/auth/get-session-user";
 import { getPricingPageData } from "@/server/queries/billing";
 import { isAppRole } from "@/shared/roles";

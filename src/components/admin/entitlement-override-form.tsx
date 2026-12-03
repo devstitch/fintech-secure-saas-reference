@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { ApiRequestError, apiJson } from "@/client/api";
 import { dangerousActionHeaders } from "@/client/errors";
-import { ManualOverrideBadge } from "@/components/admin/ManualOverrideBadge";
-import { DangerousActionDialog } from "@/components/security/DangerousActionDialog";
+import { ManualOverrideBadge } from "@/components/admin/manual-override-badge";
+import { DangerousActionDialog } from "@/components/security/dangerous-action-dialog";
 type EntitlementOverrideFormProps = {
   /** Pass only AdminAccountPage fields — never finance DTOs (FH11). */
   accountId: string;

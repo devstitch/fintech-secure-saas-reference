@@ -2,9 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CustomerLookup } from "@/components/support/CustomerLookup";
-import { RefundRequestForm, parseDollarsToCents } from "@/components/support/RefundRequestForm";
-import { SupportCustomerDetail } from "@/components/support/SupportCustomerDetail";
+import { CustomerLookup } from "@/components/support/customer-lookup";
+import { RefundRequestForm, parseDollarsToCents } from "@/components/support/refund-request-form";
+import { SupportCustomerDetail } from "@/components/support/support-customer-detail";
 import type { SupportCustomerView } from "@/shared/types/support";
 
 const root = path.resolve(__dirname, "../..");
@@ -107,10 +107,10 @@ describe("FH5 support console", () => {
     expect(screen.getByTestId("support-card")).toHaveTextContent("Visa •••• 4242");
 
     const supportFiles = [
-      "src/components/support/SupportCustomerDetail.tsx",
-      "src/components/support/CustomerLookup.tsx",
-      "src/components/support/RefundRequestForm.tsx",
-      "src/components/support/TroubleshootingPanel.tsx",
+      "src/components/support/support-customer-detail.tsx",
+      "src/components/support/customer-lookup.tsx",
+      "src/components/support/refund-request-form.tsx",
+      "src/components/support/troubleshooting-panel.tsx",
       "src/app/(support)/support/page.tsx",
       "src/app/(support)/support/customers/[id]/page.tsx",
       "src/server/queries/support.ts",

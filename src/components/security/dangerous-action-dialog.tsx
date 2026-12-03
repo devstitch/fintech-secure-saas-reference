@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { StepUpForm } from "@/components/auth/StepUpForm";
+import { StepUpForm } from "@/components/auth/step-up-form";
 import { newClientRequestId } from "@/client/errors";
 
 export type DangerousActionDialogProps = {

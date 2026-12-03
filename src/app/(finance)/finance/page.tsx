@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { DisputesList } from "@/components/finance/DisputesList";
-import { PaymentsTable } from "@/components/finance/PaymentsTable";
-import { ReconciliationExport } from "@/components/finance/ReconciliationExport";
+import { DisputesList } from "@/components/finance/disputes-list";
+import { PaymentsTable } from "@/components/finance/payments-table";
+import { ReconciliationExport } from "@/components/finance/reconciliation-export";
 import { getFinanceDashboardData } from "@/server/queries/finance";
 import { FinancePaymentsQuery } from "@/shared/schemas";
 

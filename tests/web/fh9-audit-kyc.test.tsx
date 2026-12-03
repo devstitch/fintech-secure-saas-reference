@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AuditViewer } from "@/components/audit/AuditViewer";
-import { CustomerKycCard } from "@/components/kyc/CustomerKycCard";
-import { KycReviewQueue } from "@/components/kyc/KycReviewQueue";
+import { AuditViewer } from "@/components/audit/audit-viewer";
+import { CustomerKycCard } from "@/components/kyc/customer-kyc-card";
+import { KycReviewQueue } from "@/components/kyc/kyc-review-queue";
 import {
   AUDIT_METADATA_KEYS,
   FINANCIAL_AUDIT_ACTIONS,

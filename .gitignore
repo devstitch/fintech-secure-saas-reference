@@ -22,3 +22,6 @@ evidence-exports/
 next-env.d.ts
 .next-build.lock
 .j1-boundary.lock
+
+# Local tool caches (checksum-verified downloads; never commit binaries)
+/tools/gitleaks/

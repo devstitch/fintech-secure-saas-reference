@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { ApiRequestError, apiJson } from "@/client/api";
 import { dangerousActionHeaders } from "@/client/errors";
-import { DangerousActionDialog } from "@/components/security/DangerousActionDialog";
+import { DangerousActionDialog } from "@/components/security/dangerous-action-dialog";
 import { CANCEL_REASONS } from "@/shared/schemas/billing";
 
 type CancelReason = (typeof CANCEL_REASONS)[number];
+
+const CONFIRM_WORD = "CANCEL";
 
 function reasonLabel(code: CancelReason): string {
   switch (code) {
@@ -25,13 +27,15 @@ function reasonLabel(code: CancelReason): string {
   }
 }
 
-type SupportCancelDialogProps = {
+type CancelNowDialogProps = {
   accountId: string;
-  periodEnd: string | null;
   onDone?: () => void;
 };
 
-export function SupportCancelDialog({ accountId, periodEnd, onDone }: SupportCancelDialogProps) {
+/**
+ * Immediate cancellation — step-up + typed "CANCEL" confirmation (FH6-T1 / FH10).
+ */
+export function CancelNowDialog({ accountId, onDone }: CancelNowDialogProps) {
   const [open, setOpen] = useState(false);
   const [reasonCode, setReasonCode] = useState<CancelReason>("customer_request");
   const [pending, setPending] = useState(false);
@@ -39,12 +43,12 @@ export function SupportCancelDialog({ accountId, periodEnd, onDone }: SupportCan
   const [needsStepUp, setNeedsStepUp] = useState(false);
   const [done, setDone] = useState(false);
 
-  async function runCancel(clientRequestId: string) {
+  async function submitCancel(clientRequestId: string) {
     if (pending || done) return;
     setError(null);
     setPending(true);
     try {
-      await apiJson<{ status: string }>(`/api/support/customers/${accountId}/cancel`, {
+      await apiJson<{ status: string }>(`/api/finance/customers/${accountId}/cancel-now`, {
         method: "POST",
         json: { reasonCode },
         headers: dangerousActionHeaders(clientRequestId),
@@ -57,7 +61,7 @@ export function SupportCancelDialog({ accountId, periodEnd, onDone }: SupportCan
         setNeedsStepUp(true);
         setError(err.message);
       } else {
-        setError(err instanceof ApiRequestError ? err.message : "Could not request cancellation.");
+        setError(err instanceof ApiRequestError ? err.message : "Could not cancel now.");
       }
     } finally {
       setPending(false);
@@ -68,8 +72,8 @@ export function SupportCancelDialog({ accountId, periodEnd, onDone }: SupportCan
     return (
       <button
         type="button"
-        className="inline-flex cursor-pointer items-center rounded-md border border-border bg-surface px-4 py-2.5 text-sm font-semibold"
-        data-testid="support-cancel-open"
+        className="inline-flex cursor-pointer items-center rounded-md border border-red-300 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-900"
+        data-testid="cancel-now-open"
         onClick={() => {
           setOpen(true);
           setError(null);
@@ -77,16 +81,16 @@ export function SupportCancelDialog({ accountId, periodEnd, onDone }: SupportCan
           setNeedsStepUp(false);
         }}
       >
-        Cancel at period end
+        Cancel immediately
       </button>
     );
   }
 
   if (done) {
     return (
-      <div className="rounded-md border border-border bg-bg p-4" data-testid="support-cancel-dialog">
-        <p className="m-0 text-sm text-accent" data-testid="support-cancel-done">
-          Cancellation requested. Status updates when the server confirms.
+      <div className="rounded-md border border-red-300 bg-red-50 p-4" data-testid="cancel-now-dialog">
+        <p className="m-0 text-sm font-semibold text-accent" data-testid="cancel-now-done">
+          Immediate cancellation submitted.
         </p>
       </div>
     );
@@ -95,25 +99,26 @@ export function SupportCancelDialog({ accountId, periodEnd, onDone }: SupportCan
   return (
     <DangerousActionDialog
       open
-      title="Cancel at period end?"
-      consequence={`Access continues until the end of the current period${
-        periodEnd ? ` (${new Date(periodEnd).toLocaleDateString("en-US")})` : ""
-      }. This is a cancel-at-period-end request, not an immediate cancel.`}
-      confirmLabel={pending ? "Submitting…" : "Confirm cancel"}
+      title="Cancel immediately?"
+      consequence={`This ends access right away. Step-up authentication and typing ${CONFIRM_WORD} are required.`}
+      confirmWord={CONFIRM_WORD}
+      confirmLabel={pending ? "Cancelling…" : "Cancel now"}
       cancelLabel="Keep plan"
       tone="danger"
       pending={pending}
       error={error}
       needsStepUp={needsStepUp}
-      onConfirm={(id) => void runCancel(id)}
+      onConfirm={(id) => void submitCancel(id)}
       onCancel={() => setOpen(false)}
       onStepUpSuccess={(id) => {
         setNeedsStepUp(false);
         setError(null);
-        void runCancel(id);
+        void submitCancel(id);
       }}
-      testId="support-cancel-dialog"
-      confirmTestId="support-cancel-confirm"
+      testId="cancel-now-dialog"
+      confirmTestId="cancel-now-submit"
+      confirmTextTestId="cancel-now-confirm-text"
+      stepUpTestId="cancel-now-step-up"
     >
       <label className="grid gap-1.5 text-sm font-semibold">
         Reason
@@ -126,6 +131,7 @@ export function SupportCancelDialog({ accountId, periodEnd, onDone }: SupportCan
               setReasonCode(next as CancelReason);
             }
           }}
+          data-testid="cancel-now-reason"
         >
           {CANCEL_REASONS.map((code) => (
             <option key={code} value={code}>

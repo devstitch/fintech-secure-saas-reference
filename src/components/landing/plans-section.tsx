@@ -1,4 +1,4 @@
-import { PlanCard, type LandingPlan } from "@/components/landing/PlanCard";
+import { PlanCard, type LandingPlan } from "@/components/landing/plan-card";
 
 type PlansSectionProps = {
   plans: LandingPlan[];

@@ -1,4 +1,4 @@
-import { EntitlementFlow } from "@/components/landing/EntitlementFlow";
+import { EntitlementFlow } from "@/components/landing/entitlement-flow";
 import {
   IconArrowForward,
   IconPerson,

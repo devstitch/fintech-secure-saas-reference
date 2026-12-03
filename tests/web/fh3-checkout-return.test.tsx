@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CheckoutSuccessClient,
   type SubscriptionPollResponse,
-} from "@/components/billing/CheckoutSuccessClient";
+} from "@/components/billing/checkout-success-client";
 import BillingCancelPage from "@/app/(customer)/billing/cancel/page";
 
 describe("FH3 checkout return pages", () => {

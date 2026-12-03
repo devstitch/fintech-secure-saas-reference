@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { EntitlementOverrideForm } from "@/components/admin/EntitlementOverrideForm";
+import { EntitlementOverrideForm } from "@/components/admin/entitlement-override-form";
 import { getAdminAccountPageData } from "@/server/queries/admin";
 
 export const metadata: Metadata = {

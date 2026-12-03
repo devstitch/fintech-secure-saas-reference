@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { KycReviewQueue } from "@/components/kyc/KycReviewQueue";
+import { KycReviewQueue } from "@/components/kyc/kyc-review-queue";
 import { getAdminKycReviewsPageData } from "@/server/queries/kyc";
 
 export const metadata: Metadata = {

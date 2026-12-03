@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { authCardClass } from "@/components/auth/form-styles";
-import { RegisterForm } from "@/components/auth/RegisterForm";
+import { RegisterForm } from "@/components/auth/register-form";
 
 export const metadata: Metadata = {
   title: "Register",

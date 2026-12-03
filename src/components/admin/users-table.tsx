@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ApiRequestError, apiJson } from "@/client/api";
 import { dangerousActionHeaders } from "@/client/errors";
-import { DangerousActionDialog } from "@/components/security/DangerousActionDialog";
+import { DangerousActionDialog } from "@/components/security/dangerous-action-dialog";
 import type { AdminUserRow } from "@/shared/types/admin";
 
 const STAFF_ROLES = ["SUPPORT", "FINANCE", "ADMIN"] as const;

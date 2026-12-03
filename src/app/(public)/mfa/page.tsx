@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { authCardClass } from "@/components/auth/form-styles";
-import { MfaChallengeForm } from "@/components/auth/MfaChallengeForm";
+import { MfaChallengeForm } from "@/components/auth/mfa-challenge-form";
 import { getOptionalSessionUser } from "@/server/auth/get-session-user";
 import { isStaffRole } from "@/server/auth/session";
 import { homePathForRole, isAppRole } from "@/shared/roles";

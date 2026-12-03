@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CancelNowDialog } from "@/components/finance/CancelNowDialog";
-import { ReconciliationExport } from "@/components/finance/ReconciliationExport";
+import { CancelNowDialog } from "@/components/finance/cancel-now-dialog";
+import { ReconciliationExport } from "@/components/finance/reconciliation-export";
 import { reconciliationFilename } from "@/shared/types/finance";
 
 const notFound = vi.fn(() => {

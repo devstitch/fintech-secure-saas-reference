@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AppHeader } from "@/components/shell/AppHeader";
+import { AppHeader } from "@/components/shell/app-header";
 import type { AppRole } from "@/shared/roles";
 
 export function RoleShell({

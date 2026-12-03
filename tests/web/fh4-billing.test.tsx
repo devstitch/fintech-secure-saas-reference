@@ -2,10 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BillingOverview } from "@/components/billing/BillingOverview";
-import { CardDisplay } from "@/components/billing/CardDisplay";
-import { CancelSubscriptionDialog } from "@/components/billing/CancelSubscriptionDialog";
-import { EntitlementBanner } from "@/components/billing/EntitlementBanner";
+import { BillingOverview } from "@/components/billing/billing-overview";
+import { CardDisplay } from "@/components/billing/card-display";
+import { CancelSubscriptionDialog } from "@/components/billing/cancel-subscription-dialog";
+import { EntitlementBanner } from "@/components/billing/entitlement-banner";
 import { ENTITLEMENT_STATES, type CustomerBillingView } from "@/shared/types/billing";
 
 const root = path.resolve(__dirname, "../..");
@@ -104,7 +104,7 @@ describe("FH4 customer billing page", () => {
 
     // Source scan: CardDisplay module only accepts brand/last4/exp.
     const source = fs.readFileSync(
-      path.join(root, "src/components/billing/CardDisplay.tsx"),
+      path.join(root, "src/components/billing/card-display.tsx"),
       "utf8",
     );
     expect(source).toMatch(/brand/);
@@ -140,10 +140,10 @@ describe("FH4 customer billing page", () => {
 
   it("FH4-T4 (FT-17 UI) no way to request another account's billing (no account IDs in client)", () => {
     const billingFiles = [
-      "src/components/billing/BillingOverview.tsx",
-      "src/components/billing/CancelSubscriptionDialog.tsx",
-      "src/components/billing/PortalButton.tsx",
-      "src/components/billing/ReactivateButton.tsx",
+      "src/components/billing/billing-overview.tsx",
+      "src/components/billing/cancel-subscription-dialog.tsx",
+      "src/components/billing/portal-button.tsx",
+      "src/components/billing/reactivate-button.tsx",
       "src/app/(customer)/billing/page.tsx",
     ];
 

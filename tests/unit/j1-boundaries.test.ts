@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { pathToFileURL } from "node:url";
+import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 
 const root = path.resolve(__dirname, "../..");
 const forbiddenComponent = path.join(root, "src/components/_j1_t2_forbidden.tsx");
@@ -20,6 +21,17 @@ export default function HomePage() {
 }
 `;
 
+type BuildTreeLock = {
+  acquireBuildTreeLock: (opts?: { label?: string; timeoutMs?: number }) => void;
+  releaseBuildTreeLock: () => void;
+};
+
+async function loadBuildTreeLock(): Promise<BuildTreeLock> {
+  return import(
+    pathToFileURL(path.join(root, "scripts/build-tree-lock.mjs")).href
+  ) as Promise<BuildTreeLock>;
+}
+
 function removeIfExists(file: string) {
   if (fs.existsSync(file)) fs.unlinkSync(file);
 }
@@ -32,11 +44,35 @@ function restoreTree() {
   removeIfExists(lockPath);
 }
 
+function emergencyCleanup() {
+  restoreTree();
+  try {
+    removeIfExists(path.join(root, ".next-build.lock"));
+  } catch {
+    /* ignore */
+  }
+}
+
+// Crash / interrupt safety: never leave probes (or the shared build lock) behind.
+process.on("exit", emergencyCleanup);
+process.on("SIGINT", () => {
+  emergencyCleanup();
+  process.exit(130);
+});
+process.on("SIGTERM", () => {
+  emergencyCleanup();
+  process.exit(143);
+});
+
 beforeEach(() => {
   restoreTree();
 });
 
 afterEach(() => {
+  restoreTree();
+});
+
+afterAll(() => {
   restoreTree();
 });
 
@@ -77,8 +113,12 @@ describe("J1 import boundary tooling", () => {
 
   it(
     'J1-T3 build fails if a Client Component imports a module containing import "server-only"',
-    () => {
-      // Serialize against parallel `npm run build` (prebuild waits on this lock).
+    async () => {
+      const { acquireBuildTreeLock, releaseBuildTreeLock } = await loadBuildTreeLock();
+
+      // Hold the same lock as build-local for the whole probe window, and signal
+      // clean-j1 / prebuild via .j1-boundary.lock.
+      acquireBuildTreeLock({ label: "j1-t3" });
       fs.writeFileSync(lockPath, `${process.pid}\n`, "utf8");
 
       let failed = false;
@@ -119,6 +159,7 @@ describe("J1 import boundary tooling", () => {
         output = `${err.stdout ?? ""}${err.stderr ?? ""}${err.message ?? ""}`;
       } finally {
         restoreTree();
+        releaseBuildTreeLock();
       }
 
       expect(failed).toBe(true);

@@ -2,7 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { CLIENT_REQUEST_ID_HEADER, dangerousActionHeaders, mapClientError } from "@/client/errors";
-import { DangerousActionDialog } from "@/components/security/DangerousActionDialog";
+import { DangerousActionDialog } from "@/components/security/dangerous-action-dialog";
 import { reconciliationFilename } from "@/shared/types/finance";
 
 function dayStartIso(date: string): string {

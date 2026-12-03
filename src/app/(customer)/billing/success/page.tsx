@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CheckoutSuccessClient } from "@/components/billing/CheckoutSuccessClient";
+import { CheckoutSuccessClient } from "@/components/billing/checkout-success-client";
 
 export const metadata: Metadata = {
   title: "Checkout",
