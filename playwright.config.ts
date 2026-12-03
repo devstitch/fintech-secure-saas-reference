@@ -1,6 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
-/** Prefer localhost so Secure session cookies work under `next start` (NODE_ENV=production). */
+/**
+ * Prefer localhost. Use `next dev` (not `next start`): `next start` forces NODE_ENV=production,
+ * which refuses Stripe test keys / STRIPE_MODE=test (docs/fintech/09, P10).
+ */
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 
 export default defineConfig({
@@ -25,20 +28,20 @@ export default defineConfig({
       },
     },
   ],
-  // Prefer an already-running `next start` / `next dev`; otherwise start production server.
+  // Prefer an already-running `next dev` / `next start`; otherwise start next dev for test keys.
   webServer: {
-    command: "npm run start",
+    command: "npm run dev",
     url: baseURL,
-    reuseExistingServer: true,
-    timeout: 120_000,
+    reuseExistingServer: !process.env.CI,
+    timeout: 180_000,
     env: {
       ...process.env,
+      NODE_ENV: "development",
       APP_ORIGIN: baseURL,
-      COOKIE_SECURE: "true",
+      // Match typical local .env; Secure cookies still work on http://localhost in Chromium.
+      COOKIE_SECURE: process.env.COOKIE_SECURE ?? "false",
       // F-05: the e2e server stands in for a deployment behind a trusted ingress, so each
-      // simulated client (helpers/auth.ts sends its own X-Forwarded-For) gets its own login
-      // limiter bucket instead of the whole suite sharing 127.0.0.1. Limits are unchanged;
-      // TRUST_PROXY=false (the default) is covered by J7-T7.
+      // simulated client gets its own login limiter bucket instead of sharing 127.0.0.1.
       TRUST_PROXY: "true",
     },
   },

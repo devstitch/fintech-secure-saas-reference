@@ -121,6 +121,8 @@ jobs:
       REFUND_DUAL_APPROVAL_THRESHOLD_CENTS: "20000"
       KYC_ADAPTER: mock
       KYC_WEBHOOK_SECRET: kyc-xxxxxxxxxxxxxxxxxxxxxxxx
+      # Synthetic seed personas for web/e2e (never a real password).
+      SEED_PASSWORD: CorrectHorseBattery!
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -192,8 +194,21 @@ jobs:
         env:
           STANDALONE_OUTPUT: "1"
 
-      # Web component tests (test:web), seed and Playwright e2e are added back when they exist:
-      # tests/web + tests/e2e in FH1+ (UI workstream), db:seed in FJ3.
+      - name: Seed synthetic personas
+        run: npm run db:seed
+
+      - name: Web component tests
+        run: npm run test:web
+
+      - name: Playwright e2e (live @stripe self-skips)
+        # Live Stripe Checkout/CLI is opt-in locally: STRIPE_E2E=1 npm run test:e2e:stripe
+        # webServer uses `next dev` so Stripe TEST keys are accepted (not next start / production).
+        run: |
+          npx playwright install chromium --with-deps
+          npm run test:e2e
+        env:
+          COOKIE_SECURE: "false"
+          NODE_ENV: development
 
   container:
     runs-on: ubuntu-latest

@@ -63,7 +63,7 @@ describe("FJ6 plans & checkout session", () => {
     expect(call.form.mode).toBe("subscription");
     expect(call.form.client_reference_id).toBe(account.id);
     expect(call.form.success_url).toBe("http://localhost:3000/billing/success?session_id={CHECKOUT_SESSION_ID}");
-    expect(call.form.cancel_url).toBe("http://localhost:3000/pricing?checkout=cancelled");
+    expect(call.form.cancel_url).toBe("http://localhost:3000/billing/cancel");
     expect((await db.account.findUniqueOrThrow({ where: { id: account.id } })).stripeCustomerId).toMatch(/^cus_/);
 
     for (const tampered of [{ planId, priceId: "price_evil" }, { planId, amount: 1 }, { planId, unit_amount: 1 }, { price: "price_evil" }]) {

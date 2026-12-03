@@ -4,6 +4,10 @@ dist/
 coverage/
 playwright-report/
 test-results/
+# Screenshot captures belong only under docs/qa/evidence (FH11 policy).
+screenshots/
+**/screenshots/
+!docs/qa/evidence/
 .env
 .env.*
 !.env.example

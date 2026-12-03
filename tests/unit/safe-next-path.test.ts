@@ -4,9 +4,11 @@ import { loginRedirectUrl, safeNextPath } from "@/shared/security/safe-next-path
 describe("safeNextPath (post-login redirect allowlist)", () => {
   it("accepts allowlisted FinTech app paths", () => {
     expect(safeNextPath("/billing")).toBe("/billing");
+    expect(safeNextPath("/pricing")).toBe("/pricing");
     expect(safeNextPath("/support")).toBe("/support");
     expect(safeNextPath("/finance")).toBe("/finance");
     expect(safeNextPath("/mfa")).toBe("/mfa");
+
     expect(safeNextPath("/admin/users")).toBe("/admin/users");
     expect(safeNextPath("/admin/webhooks")).toBe("/admin/webhooks");
     expect(safeNextPath("/support/customers/4f1c0000-0000-4000-8000-000000000001")).toBe(

@@ -54,7 +54,7 @@ export async function createCheckoutSession(user: SessionUser, planId: string, n
       metadata: { accountId: account.id, planId: plan.id },
       subscription_data: { metadata: { accountId: account.id, planId: plan.id } },
       success_url: `${origin}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/pricing?checkout=cancelled`,
+      cancel_url: `${origin}/billing/cancel`,
     },
     { idempotencyKey: `checkout:${account.id}:${plan.id}:${nonce}` },
   );

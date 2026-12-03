@@ -1,0 +1,373 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`FH1 shell, roles, navigation, layouts > FH1-T1 navigation per role (ADMIN) 1`] = `
+<div>
+  <div
+    data-role="ADMIN"
+    data-testid="role-shell"
+    data-title="Admin"
+  >
+    <header
+      data-role="ADMIN"
+      data-testid="app-header"
+    >
+      <div
+        class="staff-header staff-header--admin flex items-center gap-2 border-b border-red-600 bg-role-admin-bg px-[clamp(1rem,3vw,2.5rem)] py-1.5 text-sm font-semibold tracking-wide text-role-admin"
+        data-header-tone="admin"
+        data-role="ADMIN"
+        data-testid="staff-header"
+      >
+        <span
+          data-testid="staff-header-label"
+        >
+          Admin area
+        </span>
+      </div>
+      <div
+        class="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-b border-border bg-surface px-[clamp(1rem,3vw,2.5rem)] py-3.5"
+      >
+        <a
+          class="font-display text-lg font-semibold text-ink no-underline hover:text-ink"
+          href="/admin"
+        >
+          FinTech Secure SaaS
+        </a>
+        <div
+          class="flex items-center gap-3"
+        >
+          <span
+            class="inline-flex items-center rounded-full border border-border bg-bg px-2.5 py-0.5 text-xs font-semibold tracking-wider text-muted uppercase"
+            data-role="ADMIN"
+            data-testid="role-badge"
+          >
+            Admin
+          </span>
+          <nav
+            aria-label="Area"
+            data-role="ADMIN"
+            data-testid="role-nav"
+          >
+            <ul
+              class="m-0 flex list-none flex-wrap gap-x-5 gap-y-3 p-0"
+            >
+              <li>
+                <a
+                  aria-current="page"
+                  class="font-semibold text-ink no-underline hover:text-accent hover:underline aria-[current=page]:text-accent aria-[current=page]:underline"
+                  href="/admin"
+                >
+                  Admin
+                </a>
+              </li>
+              <li>
+                <a
+                  class="font-semibold text-ink no-underline hover:text-accent hover:underline aria-[current=page]:text-accent aria-[current=page]:underline"
+                  href="/admin/users"
+                >
+                  Users
+                </a>
+              </li>
+              <li>
+                <a
+                  class="font-semibold text-ink no-underline hover:text-accent hover:underline aria-[current=page]:text-accent aria-[current=page]:underline"
+                  href="/admin/webhooks"
+                >
+                  Webhooks
+                </a>
+              </li>
+              <li>
+                <a
+                  class="font-semibold text-ink no-underline hover:text-accent hover:underline aria-[current=page]:text-accent aria-[current=page]:underline"
+                  href="/admin/access-review"
+                >
+                  Access review
+                </a>
+              </li>
+              <li>
+                <a
+                  class="font-semibold text-ink no-underline hover:text-accent hover:underline aria-[current=page]:text-accent aria-[current=page]:underline"
+                  href="/admin/audit"
+                >
+                  Audit
+                </a>
+              </li>
+              <li>
+                <a
+                  class="font-semibold text-ink no-underline hover:text-accent hover:underline aria-[current=page]:text-accent aria-[current=page]:underline"
+                  href="/admin/kyc"
+                >
+                  KYC
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+      <p
+        class="sr-only"
+      >
+        Admin
+      </p>
+    </header>
+    <main
+      class="max-w-6xl px-[clamp(1rem,3vw,2.5rem)] py-6"
+    >
+      <div>
+        content
+      </div>
+    </main>
+  </div>
+</div>
+`;
+
+exports[`FH1 shell, roles, navigation, layouts > FH1-T1 navigation per role (CUSTOMER) 1`] = `
+<div>
+  <div
+    data-role="CUSTOMER"
+    data-testid="role-shell"
+    data-title="Billing"
+  >
+    <header
+      data-role="CUSTOMER"
+      data-testid="app-header"
+    >
+      <div
+        class="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-b border-border bg-surface px-[clamp(1rem,3vw,2.5rem)] py-3.5"
+      >
+        <a
+          class="font-display text-lg font-semibold text-ink no-underline hover:text-ink"
+          href="/billing"
+        >
+          FinTech Secure SaaS
+        </a>
+        <div
+          class="flex items-center gap-3"
+        >
+          <span
+            class="inline-flex items-center rounded-full border border-border bg-bg px-2.5 py-0.5 text-xs font-semibold tracking-wider text-muted uppercase"
+            data-role="CUSTOMER"
+            data-testid="role-badge"
+          >
+            Customer
+          </span>
+          <nav
+            aria-label="Area"
+            data-role="CUSTOMER"
+            data-testid="role-nav"
+          >
+            <ul
+              class="m-0 flex list-none flex-wrap gap-x-5 gap-y-3 p-0"
+            >
+              <li>
+                <a
+                  aria-current="page"
+                  class="font-semibold text-ink no-underline hover:text-accent hover:underline aria-[current=page]:text-accent aria-[current=page]:underline"
+                  href="/billing"
+                >
+                  Billing
+                </a>
+              </li>
+              <li>
+                <a
+                  class="font-semibold text-ink no-underline hover:text-accent hover:underline aria-[current=page]:text-accent aria-[current=page]:underline"
+                  href="/kyc"
+                >
+                  Identity
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+      <p
+        class="sr-only"
+      >
+        Billing
+      </p>
+    </header>
+    <main
+      class="max-w-6xl px-[clamp(1rem,3vw,2.5rem)] py-6"
+    >
+      <div>
+        content
+      </div>
+    </main>
+  </div>
+</div>
+`;
+
+exports[`FH1 shell, roles, navigation, layouts > FH1-T1 navigation per role (FINANCE) 1`] = `
+<div>
+  <div
+    data-role="FINANCE"
+    data-testid="role-shell"
+    data-title="Finance"
+  >
+    <header
+      data-role="FINANCE"
+      data-testid="app-header"
+    >
+      <div
+        class="staff-header staff-header--finance flex items-center gap-2 border-b border-amber-500 bg-role-finance-bg px-[clamp(1rem,3vw,2.5rem)] py-1.5 text-sm font-semibold tracking-wide text-role-finance"
+        data-header-tone="finance"
+        data-role="FINANCE"
+        data-testid="staff-header"
+      >
+        <span
+          data-testid="staff-header-label"
+        >
+          Finance area
+        </span>
+      </div>
+      <div
+        class="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-b border-border bg-surface px-[clamp(1rem,3vw,2.5rem)] py-3.5"
+      >
+        <a
+          class="font-display text-lg font-semibold text-ink no-underline hover:text-ink"
+          href="/finance"
+        >
+          FinTech Secure SaaS
+        </a>
+        <div
+          class="flex items-center gap-3"
+        >
+          <span
+            class="inline-flex items-center rounded-full border border-border bg-bg px-2.5 py-0.5 text-xs font-semibold tracking-wider text-muted uppercase"
+            data-role="FINANCE"
+            data-testid="role-badge"
+          >
+            Finance
+          </span>
+          <nav
+            aria-label="Area"
+            data-role="FINANCE"
+            data-testid="role-nav"
+          >
+            <ul
+              class="m-0 flex list-none flex-wrap gap-x-5 gap-y-3 p-0"
+            >
+              <li>
+                <a
+                  aria-current="page"
+                  class="font-semibold text-ink no-underline hover:text-accent hover:underline aria-[current=page]:text-accent aria-[current=page]:underline"
+                  href="/finance"
+                >
+                  Finance
+                </a>
+              </li>
+              <li>
+                <a
+                  class="font-semibold text-ink no-underline hover:text-accent hover:underline aria-[current=page]:text-accent aria-[current=page]:underline"
+                  href="/finance/refunds"
+                >
+                  Refunds
+                </a>
+              </li>
+              <li>
+                <a
+                  class="font-semibold text-ink no-underline hover:text-accent hover:underline aria-[current=page]:text-accent aria-[current=page]:underline"
+                  href="/finance/audit"
+                >
+                  Audit
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+      <p
+        class="sr-only"
+      >
+        Finance
+      </p>
+    </header>
+    <main
+      class="max-w-6xl px-[clamp(1rem,3vw,2.5rem)] py-6"
+    >
+      <div>
+        content
+      </div>
+    </main>
+  </div>
+</div>
+`;
+
+exports[`FH1 shell, roles, navigation, layouts > FH1-T1 navigation per role (SUPPORT) 1`] = `
+<div>
+  <div
+    data-role="SUPPORT"
+    data-testid="role-shell"
+    data-title="Customer lookup"
+  >
+    <header
+      data-role="SUPPORT"
+      data-testid="app-header"
+    >
+      <div
+        class="staff-header staff-header--support flex items-center gap-2 border-b border-[#c5ced6] bg-role-support-bg px-[clamp(1rem,3vw,2.5rem)] py-1.5 text-sm font-semibold tracking-wide text-role-support"
+        data-header-tone="support"
+        data-role="SUPPORT"
+        data-testid="staff-header"
+      >
+        <span
+          data-testid="staff-header-label"
+        >
+          Support area
+        </span>
+      </div>
+      <div
+        class="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-b border-border bg-surface px-[clamp(1rem,3vw,2.5rem)] py-3.5"
+      >
+        <a
+          class="font-display text-lg font-semibold text-ink no-underline hover:text-ink"
+          href="/support"
+        >
+          FinTech Secure SaaS
+        </a>
+        <div
+          class="flex items-center gap-3"
+        >
+          <span
+            class="inline-flex items-center rounded-full border border-border bg-bg px-2.5 py-0.5 text-xs font-semibold tracking-wider text-muted uppercase"
+            data-role="SUPPORT"
+            data-testid="role-badge"
+          >
+            Support
+          </span>
+          <nav
+            aria-label="Area"
+            data-role="SUPPORT"
+            data-testid="role-nav"
+          >
+            <ul
+              class="m-0 flex list-none flex-wrap gap-x-5 gap-y-3 p-0"
+            >
+              <li>
+                <a
+                  aria-current="page"
+                  class="font-semibold text-ink no-underline hover:text-accent hover:underline aria-[current=page]:text-accent aria-[current=page]:underline"
+                  href="/support"
+                >
+                  Customer lookup
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+      <p
+        class="sr-only"
+      >
+        Customer lookup
+      </p>
+    </header>
+    <main
+      class="max-w-6xl px-[clamp(1rem,3vw,2.5rem)] py-6"
+    >
+      <div>
+        content
+      </div>
+    </main>
+  </div>
+</div>
+`;

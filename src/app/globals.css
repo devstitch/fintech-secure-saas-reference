@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+/* Explicit sources so utilities from app + components always compile. */
+@source "../**/*.{js,ts,jsx,tsx}";
+
+@theme {
+  --color-bg: #f3f5f7;
+  --color-surface: #ffffff;
+  --color-ink: #15202b;
+  --color-muted: #5b6b7c;
+  --color-border: #d5dde5;
+  --color-accent: #0f6e56;
+  --color-danger: #9b1c1c;
+  --color-focus: #1d4e89;
+
+  --color-role-support: #4a5560;
+  --color-role-support-bg: #e8ecef;
+  --color-role-finance: #92400e;
+  --color-role-finance-bg: #fef3c7;
+  --color-role-admin: #9b1c1c;
+  --color-role-admin-bg: #fee2e2;
+
+  --color-landing-primary: #9f1239;
+  --color-landing-on-primary: #ffffff;
+  --color-landing-primary-container: #ffe4e6;
+  --color-landing-on-primary-container: #881337;
+  --color-landing-secondary: #0f766e;
+  --color-landing-success-container: #ccfbf1;
+  --color-landing-on-success: #115e59;
+  --color-landing-warning-container: #fef3c7;
+  --color-landing-on-warning: #78350f;
+  --color-landing-bg: #fbfbfb;
+  --color-landing-surface: #fbfbfb;
+  --color-landing-surface-lowest: #ffffff;
+  --color-landing-surface-low: #f8f9fa;
+  --color-landing-surface-mid: #f3f4f6;
+  --color-landing-ink: #111827;
+  --color-landing-muted: #4b5563;
+  --color-landing-outline: #9ca3af;
+  --color-landing-outline-variant: #e5e7eb;
+
+  --font-sans: var(--font-source-sans), "Segoe UI", sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-landing: var(--font-manrope), var(--font-source-sans), "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    @apply min-h-full bg-bg text-ink font-sans antialiased;
+  }
+
+  /* Don't force a global link color — pages/components set their own. */
+  a {
+    @apply underline-offset-2;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply mb-3 font-display font-semibold leading-tight;
+  }
+}
