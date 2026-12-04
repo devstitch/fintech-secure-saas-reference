@@ -121,8 +121,6 @@ jobs:
       REFUND_DUAL_APPROVAL_THRESHOLD_CENTS: "20000"
       KYC_ADAPTER: mock
       KYC_WEBHOOK_SECRET: kyc-xxxxxxxxxxxxxxxxxxxxxxxx
-      # Synthetic seed personas for web/e2e (never a real password).
-      SEED_PASSWORD: CorrectHorseBattery!
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -189,13 +187,17 @@ jobs:
         run: node scripts/check-workflow-pins.mjs
 
       - name: Build + bundle check
-        # The build needs no app configuration or secrets (FJ2). Docker image needs standalone.
-        run: npm run build && npm run check:bundle
-        env:
-          STANDALONE_OUTPUT: "1"
+        # The build needs no app configuration or secrets (FJ2): build with an empty environment so a
+        # page that touches env/Prisma at build time (e.g. a missing `await connection()`) fails here.
+        run: env -i PATH="$PATH" HOME="$HOME" STANDALONE_OUTPUT=1 npm run build && npm run check:bundle
 
       - name: Seed synthetic personas
-        run: npm run db:seed
+        # Fresh random password per run (docs/fintech/14: SEED_PASSWORD is never committed).
+        run: |
+          SEED_PASSWORD="$(openssl rand -base64 24)"
+          echo "::add-mask::$SEED_PASSWORD"
+          echo "SEED_PASSWORD=$SEED_PASSWORD" >> "$GITHUB_ENV"
+          SEED_PASSWORD="$SEED_PASSWORD" npm run db:seed
 
       - name: Web component tests
         run: npm run test:web

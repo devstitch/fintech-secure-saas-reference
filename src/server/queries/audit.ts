@@ -1,8 +1,7 @@
 import "server-only";
 
 import { getSessionUser, requireRole } from "@/server/auth/get-session-user";
-import { prisma } from "@/server/db/prisma";
-import { verifyAuditChain } from "@/server/audit/verify";
+import { getAuditChainStatus } from "@/server/audit/chain-status";
 import { auditExplorer } from "@/server/services/ops.service";
 import type { AuditQueryInput } from "@/shared/schemas";
 import type { AuditChainStatus, AuditEventRow } from "@/shared/audit";
@@ -20,7 +19,7 @@ export async function getAuditPageData(query: AuditQueryInput): Promise<{
   }
 
   const events = await auditExplorer(user, query);
-  const chain = await verifyAuditChain(prisma);
+  const chain = await getAuditChainStatus();
 
   return {
     role: user.role,

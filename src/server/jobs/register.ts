@@ -1,7 +1,6 @@
 import "server-only";
 
-import { verifyAuditChain } from "@/server/audit/verify";
-import { prisma } from "@/server/db/prisma";
+import { refreshAuditChainStatus } from "@/server/audit/chain-status";
 import { getLogger } from "@/server/logging";
 import { registerJob } from "@/server/webhooks/scheduler";
 import { runGraceJob } from "./grace";
@@ -18,7 +17,7 @@ registerJob({
   name: "audit-verify",
   everyMs: DAY,
   run: async () => {
-    const result = await verifyAuditChain(prisma);
+    const result = await refreshAuditChainStatus();
     const log = getLogger();
     if (result.ok) log.info({ type: "job", job: "audit-verify", checked: result.checked }, "audit chain ok");
     else log.error({ type: "security", job: "audit-verify", brokenId: result.brokenId, reason: result.reason }, "audit chain BROKEN");

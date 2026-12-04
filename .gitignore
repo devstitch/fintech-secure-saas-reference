@@ -18,6 +18,7 @@ evidence-exports/
 
 # Private per-person prompt packs (kept outside the repo)
 *_Prompts.md
+SECURITY_AUDIT_PROMPT.md
 *.tsbuildinfo
 next-env.d.ts
 .next-build.lock

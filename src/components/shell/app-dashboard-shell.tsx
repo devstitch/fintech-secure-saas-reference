@@ -15,12 +15,12 @@ import {
   IconWebhook,
 } from "@/components/landing/icons";
 import { AccountMenu } from "@/components/shell/account-menu";
+import { staffLabel } from "@/components/shell/app-header";
 import { cn } from "@/lib/cn";
 import {
   homePathForRole,
   isStaffAppRole,
   navItemsForRole,
-  ROLE_LABELS,
   type AppRole,
 } from "@/shared/roles";
 
@@ -308,7 +308,7 @@ export function AppDashboardShell({
               data-role={role}
               data-header-tone={role.toLowerCase()}
             >
-              <span data-testid="staff-header-label">{ROLE_LABELS[role]} area</span>
+              <span data-testid="staff-header-label">{staffLabel(role)}</span>
             </div>
           ) : null}
 

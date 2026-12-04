@@ -3,7 +3,7 @@
  * `npm run check:repo` — FT-28 repo scan (docs/fintech/16, docs/fintech/02 §5).
  * Fails on:
  *  - a Luhn-valid card-shaped number in any tracked text file, EXCEPT documented Stripe test card
- *    numbers inside documentation and tests (docs/**, README.md, CLAUDE.md, SECURITY.md, tests/**);
+ *    numbers inside documentation (docs/**, README.md, CLAUDE.md, SECURITY.md);
  *  - a real-looking Stripe secret key or webhook secret anywhere (all-"x" dummies are allowed).
  * Usage: node scripts/check-repo.mjs [dir]   (no dir = files tracked by git)
  * Prints file:line, the rule and a masked fingerprint — never the value.
@@ -31,8 +31,7 @@ const STRIPE_TEST_CARDS = new Set(
     "4000_0000_0000_0077",
   ].map((n) => n.replaceAll("_", "")),
 );
-/** Stripe test PANs may appear in docs and in tests that assert they never leave the origin. */
-const TEST_CARD_OK = /^(docs\/.*|README\.md|CLAUDE\.md|SECURITY\.md|tests\/.*)$/;
+const DOC_FILE = /^(docs\/.*|README\.md|CLAUDE\.md|SECURITY\.md)$/;
 const SKIP = /\.(png|jpe?g|gif|ico|woff2?|ttf|pdf|zip|lock)$|^package-lock\.json$/;
 
 function luhn(d) {
@@ -73,7 +72,7 @@ for (const rel of listFiles()) {
     for (const m of line.matchAll(CARD_SHAPES)) {
       const digits = m[0].replace(/[ -]/g, "");
       if (!luhn(digits)) continue;
-      if (STRIPE_TEST_CARDS.has(digits) && TEST_CARD_OK.test(rel)) continue;
+      if (STRIPE_TEST_CARDS.has(digits) && DOC_FILE.test(rel)) continue;
       problems.push(`${rel}:${i + 1} card-number len${digits.length} ${digits.slice(0, 2)}…${digits.slice(-2)}`);
     }
     for (const m of line.matchAll(SECRET)) {
@@ -88,4 +87,4 @@ if (problems.length) {
   for (const p of problems) console.error(`  ${p}`);
   process.exit(1);
 }
-console.log("check:repo ok — no card numbers (outside documented Stripe test numbers in docs/tests) and no Stripe secrets");
+console.log("check:repo ok — no card numbers (outside documented Stripe test numbers in docs) and no Stripe secrets");

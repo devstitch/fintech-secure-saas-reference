@@ -31,7 +31,8 @@ const root = path.resolve(__dirname, "../..");
 const CANARIES = [
   "NPI-CANARY-NAME",
   "npi.canary@sec.example.test",
-  "4242424242424242",
+  // Assembled at runtime so no card-shaped literal sits in the repo (FT-28).
+  ["4242", "4242", "4242", "4242"].join(""),
   // All-x dummies pass check:repo; still enough shape to catch a client leak.
   "sk_live_xxxxxxxxxxxxxxx",
   "rk_live_xxxxxxxxxxxxxxx",

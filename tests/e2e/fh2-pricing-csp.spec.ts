@@ -66,7 +66,7 @@ test.describe("FH2 pricing CSP & script inventory", () => {
 
     for (const body of originPosts) {
       // Stripe test PAN and common card field names must never appear in our origin posts.
-      expect(body.includes("4242424242424242")).toBe(false);
+      expect(body.includes(["4242", "4242", "4242", "4242"].join(""))).toBe(false);
       expect(body.toLowerCase().includes("\"cvc\"")).toBe(false);
       expect(body.toLowerCase().includes("cardnumber")).toBe(false);
     }

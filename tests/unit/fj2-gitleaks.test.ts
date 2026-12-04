@@ -26,7 +26,7 @@ beforeAll(async () => {
     pathToFileURL(path.join(root, "scripts/ensure-gitleaks.mjs")).href
   );
   bin = (await mod.ensureGitleaks()) as string;
-});
+}, 120_000); // first run downloads the pinned binary
 
 function scan(files: Record<string, string>): { exitCode: number; findings: Finding[] } {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fj2-t5-"));

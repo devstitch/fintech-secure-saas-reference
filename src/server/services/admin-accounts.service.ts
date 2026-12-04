@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Entitlement } from "@prisma/client";
 import { write } from "@/server/audit/audit";
+import { effectiveEntitlement } from "@/server/billing/entitlements";
 import { prisma } from "@/server/db/prisma";
 import { NotFoundError } from "@/server/http/errors";
 import type { SessionUser } from "@/server/http/with-api";
@@ -17,13 +18,17 @@ export async function applyEntitlementOverride(
 ) {
   await assertCan(actor, "entitlement:override", { resourceType: "account", resourceId: accountId, accountId }, meta);
 
-  const account = await prisma.account.findUnique({ where: { id: accountId }, select: { id: true } });
-  if (!account) throw new NotFoundError();
-
   const expiresAt = new Date(input.expiresAt);
   const state = input.state as Entitlement;
 
   await prisma.$transaction(async (tx) => {
+    // Read inside the transaction so the audited previous state is the one actually replaced.
+    const before = await tx.account.findUnique({
+      where: { id: accountId },
+      select: { entitlement: true, overrideState: true, overrideExpiresAt: true },
+    });
+    if (!before) throw new NotFoundError();
+    const previousState = effectiveEntitlement(before, new Date());
     await tx.account.update({
       where: { id: accountId },
       data: { overrideState: state, overrideExpiresAt: expiresAt },
@@ -36,7 +41,7 @@ export async function applyEntitlementOverride(
       resourceId: accountId,
       accountId,
       result: "success",
-      metadata: { previousState: "none", newState: state, expiresAt: expiresAt.toISOString() },
+      metadata: { previousState, newState: state, expiresAt: expiresAt.toISOString() },
       ip: meta.ip ?? null,
       requestId: meta.requestId,
     });

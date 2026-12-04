@@ -12,7 +12,6 @@ import { getOptionalSessionUser } from "@/server/auth/get-session-user";
 import { isStaffRole } from "@/server/auth/session";
 import { prisma } from "@/server/db/prisma";
 import { homePathForRole, isAppRole } from "@/shared/roles";
-import { isProduction } from "@/shared/security/runtime-mode";
 import { loginRedirectUrl, safeNextPath } from "@/shared/security/safe-next-path";
 
 export const metadata: Metadata = {
@@ -45,7 +44,6 @@ export default async function MfaPage({
     select: { mfaEnabledAt: true },
   });
   const needsEnroll = !factor?.mfaEnabledAt;
-  const allowSkip = !isProduction;
 
   return (
     <div className={authShellClass}>
@@ -61,7 +59,7 @@ export default async function MfaPage({
             : "Enter a code from your authenticator to continue."}
         </p>
         <div className="mt-6">
-          <MfaChallengeForm nextPath={nextPath} needsEnroll={needsEnroll} allowSkip={allowSkip} />
+          <MfaChallengeForm nextPath={nextPath} needsEnroll={needsEnroll} />
         </div>
       </div>
     </div>

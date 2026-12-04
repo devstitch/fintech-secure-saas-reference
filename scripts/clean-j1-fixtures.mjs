@@ -7,6 +7,7 @@
  *
  * Exportable: `import { cleanJ1Fixtures } from "./clean-j1-fixtures.mjs"` from build-local.
  */
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,16 +17,10 @@ const lockPath = path.join(root, ".j1-boundary.lock");
 const componentsDir = path.join(root, "src", "components");
 const pagePath = path.join(root, "src", "app", "page.tsx");
 
-export const CANONICAL_PAGE = `// Placeholder home page from FJ1. The UI workstream (FH1/FH2) replaces it with the pricing shell.
-export default function HomePage() {
-  return (
-    <main>
-      <h1>FinTech Secure SaaS</h1>
-      <p>Stripe test mode only. Synthetic data only.</p>
-    </main>
-  );
+/** The committed page (never a hardcoded copy, which goes stale as the UI evolves). */
+function committedPage() {
+  return execFileSync("git", ["show", "HEAD:src/app/page.tsx"], { cwd: root, encoding: "utf8" });
 }
-`;
 
 function sleepSync(ms) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
@@ -112,7 +107,7 @@ export function cleanJ1Fixtures(opts = {}) {
   if (fs.existsSync(pagePath)) {
     const page = fs.readFileSync(pagePath, "utf8");
     if (page.includes("_j1_t3_client") || /_j1_/.test(page)) {
-      fs.writeFileSync(pagePath, CANONICAL_PAGE, "utf8");
+      fs.writeFileSync(pagePath, committedPage(), "utf8");
       log("clean-j1-fixtures: restored src/app/page.tsx");
     }
   }

@@ -34,7 +34,7 @@ test.describe("@stripe FH12 live Stripe test-mode journey", () => {
     test.info().annotations.push({
       type: "note",
       description:
-        "Complete Stripe Checkout with test card 4242 4242 4242 4242; /billing/success must poll until ACTIVE (never trust the redirect alone).",
+        "Complete Stripe Checkout with the Stripe 4242 test card; /billing/success must poll until ACTIVE (never trust the redirect alone).",
     });
 
     await page.goto("/billing", { waitUntil: "domcontentloaded" });

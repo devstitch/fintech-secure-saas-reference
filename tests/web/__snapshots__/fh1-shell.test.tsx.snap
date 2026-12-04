@@ -406,8 +406,7 @@ exports[`FH1 shell, roles, navigation, layouts > FH1-T1 navigation per role (ADM
           <span
             data-testid="staff-header-label"
           >
-            Admin
-             area
+            Admin area
           </span>
         </div>
         <header
@@ -1242,8 +1241,7 @@ exports[`FH1 shell, roles, navigation, layouts > FH1-T1 navigation per role (FIN
           <span
             data-testid="staff-header-label"
           >
-            Finance
-             area
+            Finance area
           </span>
         </div>
         <header
@@ -1580,8 +1578,7 @@ exports[`FH1 shell, roles, navigation, layouts > FH1-T1 navigation per role (SUP
           <span
             data-testid="staff-header-label"
           >
-            Support
-             area
+            Support area
           </span>
         </div>
         <header

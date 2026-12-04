@@ -10,20 +10,16 @@ const forbiddenClient = path.join(root, "src/components/_j1_t3_client.tsx");
 const pagePath = path.join(root, "src/app/page.tsx");
 const lockPath = path.join(root, ".j1-boundary.lock");
 
-const CANONICAL_PAGE = `import type { Metadata } from "next";
-import { LandingPage } from "@/components/landing/landing-page";
-import { getPricingPageData } from "@/server/queries/billing";
-
-export const metadata: Metadata = {
-  title: "FinTech Secure SaaS",
-  description: "Subscription billing governed by signed server state. Stripe test mode only.",
-};
-
-export default async function HomePage() {
-  const plans = await getPricingPageData();
-  return <LandingPage plans={plans} />;
-}
-`;
+/**
+ * The real page as it was before this file ran (J1-T3 swaps in a probe). Never a hardcoded copy:
+ * a stale copy silently reverted page.tsx on every `npm test` (it dropped `await connection()`).
+ * If an interrupted run left a probe behind, fall back to the committed version.
+ */
+const ORIGINAL_PAGE = (() => {
+  const current = fs.readFileSync(pagePath, "utf8");
+  if (!current.includes("_j1_")) return current;
+  return execFileSync("git", ["show", "HEAD:src/app/page.tsx"], { cwd: root, encoding: "utf8" });
+})();
 
 type BuildTreeLock = {
   acquireBuildTreeLock: (opts?: { label?: string; timeoutMs?: number }) => void;
@@ -48,7 +44,7 @@ function restoreTree() {
   removeIfExists(forbiddenComponent);
   removeIfExists(forbiddenClient);
   // Always put page.tsx back — J1-T3 rewrites it for the probe build.
-  fs.writeFileSync(pagePath, CANONICAL_PAGE, "utf8");
+  if (fs.readFileSync(pagePath, "utf8") !== ORIGINAL_PAGE) fs.writeFileSync(pagePath, ORIGINAL_PAGE, "utf8");
   removeIfExists(lockPath);
 }
 

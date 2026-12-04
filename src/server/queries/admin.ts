@@ -2,6 +2,8 @@ import "server-only";
 
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { NotFoundError } from "@/server/http/errors";
+import { IdParam } from "@/shared/schemas";
 import { getSessionUser, requireRole } from "@/server/auth/get-session-user";
 import { prisma } from "@/server/db/prisma";
 import { listUsers } from "@/server/services/admin-users.service";
@@ -39,6 +41,8 @@ export async function getAdminAccountPageData(accountId: string): Promise<AdminA
   const hdrs = await headers();
   const requestId = hdrs.get("x-request-id") ?? crypto.randomUUID();
 
+  if (!IdParam.safeParse({ id: accountId }).success) notFound();
+
   try {
     const ref = await adminAccountRef(user, accountId, requestMeta(requestId));
     const raw = await prisma.account.findUnique({
@@ -54,7 +58,9 @@ export async function getAdminAccountPageData(accountId: string): Promise<AdminA
       overrideState: raw?.overrideState ?? null,
       overrideExpiresAt: raw?.overrideExpiresAt?.toISOString() ?? null,
     };
-  } catch {
-    notFound();
+  } catch (error) {
+    // Unknown account → 404; anything else (DB down, bugs) must surface, not look like "not found".
+    if (error instanceof NotFoundError) notFound();
+    throw error;
   }
 }

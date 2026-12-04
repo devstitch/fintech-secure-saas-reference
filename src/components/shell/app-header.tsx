@@ -29,7 +29,7 @@ function staffHeaderClass(role: Exclude<AppRole, "CUSTOMER">): string {
   }
 }
 
-function staffLabel(role: Exclude<AppRole, "CUSTOMER">): string {
+export function staffLabel(role: Exclude<AppRole, "CUSTOMER">): string {
   switch (role) {
     case "SUPPORT":
       return `${ROLE_LABELS.SUPPORT} area`;

@@ -9,7 +9,6 @@ import { getEnv } from "@/server/config/env";
 import { decrypt, encrypt } from "@/server/crypto/field-crypto";
 import { prisma } from "@/server/db/prisma";
 import {
-  ForbiddenError,
   NotFoundError,
   UnauthenticatedError,
   ValidationFailedError,
@@ -240,21 +239,6 @@ export async function stepUp(
       ip: meta.ip,
       requestId: meta.requestId,
     });
-  });
-}
-
-/**
- * Local/dev convenience: mark the current session MFA-complete without a TOTP.
- * Refused in production (FT-21). Does not enable an MFA factor on the user.
- */
-export async function skipMfaForNow(user: SessionUser): Promise<void> {
-  if (!user.sessionId) throw new UnauthenticatedError();
-  if (getEnv().NODE_ENV === "production") {
-    throw new ForbiddenError("MFA skip is not available");
-  }
-  await prisma.session.update({
-    where: { id: user.sessionId },
-    data: { mfaCompletedAt: new Date() },
   });
 }
 

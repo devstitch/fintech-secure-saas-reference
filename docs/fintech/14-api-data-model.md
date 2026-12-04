@@ -36,6 +36,7 @@ All endpoints use the platform `withApi()` pipeline, error contract, strict sche
 | `GET /api/kyc/status` · `POST /api/kyc/start` | Own KYC status; start provider-hosted flow | Customer | `kyc_submitted` |
 | `GET /api/admin/kyc/reviews` · `POST .../[id]/decision` | Manual review queue | Admin | `kyc_manual_review_decided` |
 | `GET /api/health` | Liveness | Public | — |
+| `POST /csp-report` | CSP violation reports (03 §7). Outside `/api` and `withApi` (browser reports carry no session or JSON content type); per-IP rate limit, 8 KB cap, body discarded, only directive + blocked origin logged; always 204 | Public (browser) | — |
 
 ## 2. Schemas (all `.strict()`)
 

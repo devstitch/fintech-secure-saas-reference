@@ -21,18 +21,14 @@ type EnrollResponse = { otpauthUri: string; recoveryCodes: string[] };
 export function MfaChallengeForm({
   nextPath,
   needsEnroll = false,
-  allowSkip = false,
 }: {
   nextPath?: string | null;
   /** Staff with no enabled MFA factor — start enroll automatically and show QR. */
   needsEnroll?: boolean;
-  /** Non-production only: continue without completing MFA for local demos. */
-  allowSkip?: boolean;
 }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [skipping, setSkipping] = useState(false);
   const [enrolling, setEnrolling] = useState(false);
   const [otpauthUri, setOtpauthUri] = useState<string | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
@@ -132,18 +128,6 @@ export function MfaChallengeForm({
     }
   }
 
-  async function onSkip() {
-    setError(null);
-    setSkipping(true);
-    try {
-      await apiJson<{ ok: true }>("/api/auth/mfa/skip", { method: "POST" });
-      await redirectAfterMfa();
-    } catch (err) {
-      setError(err instanceof ApiRequestError ? err.message : "Could not skip MFA.");
-      setSkipping(false);
-    }
-  }
-
   return (
     <div data-testid="mfa-challenge">
       <form className={formStackClass} onSubmit={onChallenge}>
@@ -225,7 +209,7 @@ export function MfaChallengeForm({
         <button
           className={formButtonClass}
           type="submit"
-          disabled={pending || skipping || (mode === "enroll" && !otpauthUri)}
+          disabled={pending || (mode === "enroll" && !otpauthUri)}
         >
           {pending ? "Verifying…" : mode === "enroll" ? "Confirm setup" : "Verify"}
         </button>
@@ -237,7 +221,7 @@ export function MfaChallengeForm({
             type="button"
             className="cursor-pointer rounded-md border border-landing-outline-variant bg-landing-surface-lowest px-3 py-2 text-sm font-semibold text-landing-ink hover:bg-landing-surface-low disabled:opacity-65"
             onClick={() => void startEnroll()}
-            disabled={enrolling || skipping || pending}
+            disabled={enrolling || pending}
             data-testid="mfa-start-enroll"
           >
             {enrolling ? "Starting setup…" : "Set up authenticator"}
@@ -245,19 +229,6 @@ export function MfaChallengeForm({
         </p>
       ) : null}
 
-      {allowSkip ? (
-        <p className="mt-4 mb-0 text-center">
-          <button
-            type="button"
-            className="cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-landing-muted underline-offset-2 hover:text-landing-ink hover:underline disabled:opacity-65"
-            onClick={() => void onSkip()}
-            disabled={skipping || pending || enrolling}
-            data-testid="mfa-skip"
-          >
-            {skipping ? "Skipping…" : "Skip for now"}
-          </button>
-        </p>
-      ) : null}
     </div>
   );
 }
