@@ -98,7 +98,42 @@ let testLines: LogLine[] | null = null;
  * message they arrived in. The primary control remains: never log bodies or Stripe objects.
  */
 function scrubbing(destination: DestinationStream): DestinationStream {
-  return { write: (chunk: string) => destination.write(redactCardNumbers(redactSecrets(chunk))) };
+  return { write: (chunk: string) => destination.write(scrubLogLine(chunk)) };
+}
+
+/**
+ * Scrub one serialised line. pino writes one JSON object per line, so it is scrubbed structurally:
+ * strings are redacted in place and card-like numbers become the string "[REDACTED_PAN]", keeping
+ * the line valid JSON. The top-level `time` (epoch ms, ~10% Luhn-valid) is ours and kept. Text
+ * redaction remains the fallback for anything that is not JSON.
+ */
+export function scrubLogLine(chunk: string): string {
+  const newline = chunk.endsWith("\n") ? "\n" : "";
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(chunk);
+  } catch {
+    return redactCardNumbers(redactSecrets(chunk));
+  }
+  return JSON.stringify(scrubValue(parsed, true)) + newline;
+}
+
+function scrubValue(value: unknown, topLevel = false): unknown {
+  if (typeof value === "string") return redactCardNumbers(redactSecrets(value));
+  if (typeof value === "number") {
+    return redactCardNumbers(String(value)) === String(value) ? value : "[REDACTED_PAN]";
+  }
+  if (Array.isArray(value)) return value.map((v) => scrubValue(v));
+  if (value && typeof value === "object") {
+    // Keys are scrubbed too: a PAN can arrive as an object key.
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [
+        redactCardNumbers(redactSecrets(k)),
+        topLevel && k === "time" && typeof v === "number" ? v : scrubValue(v),
+      ]),
+    );
+  }
+  return value;
 }
 
 function buildLogger(destination?: DestinationStream, level = "info"): Logger {
