@@ -7,74 +7,54 @@
  * Clears `.next` first and takes `.next-build.lock` so two builds cannot race
  * the same tree (Windows + `output: "standalone"` → ENOENT on `*.nft.json` /
  * manifests). Retries once after a fresh clean if the first attempt fails.
+ *
+ * Also waits out / cleans J1 boundary probes so a parallel `vitest` J1-T3 cannot
+ * leave `_j1_t3_client.tsx` in the client graph mid-build.
  */
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
-import {
-  closeSync,
-  openSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  unlinkSync,
-  writeFileSync,
-} from "node:fs";
+import { rmSync } from "node:fs";
 import path from "node:path";
+import {
+  acquireBuildTreeLock,
+  releaseBuildTreeLock,
+} from "./build-tree-lock.mjs";
+import {
+  assertNoJ1Fixtures,
+  cleanJ1Fixtures,
+  waitForJ1Lock,
+} from "./clean-j1-fixtures.mjs";
 
 const root = process.cwd();
-const lockPath = path.join(root, ".next-build.lock");
 const nextDir = path.join(root, ".next");
-const STALE_MS = 10 * 60 * 1000;
 
 function sleepSync(ms) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
-function acquireLock() {
-  for (let attempt = 0; attempt < 60; attempt++) {
+/** Windows can return ENOTEMPTY while Next still holds handles — retry. */
+function cleanNext() {
+  for (let attempt = 0; attempt < 8; attempt++) {
     try {
-      const fd = openSync(lockPath, "wx");
-      writeFileSync(fd, `${process.pid}\n${new Date().toISOString()}\n`);
-      closeSync(fd);
+      rmSync(nextDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
       return;
     } catch (err) {
-      if (!err || typeof err !== "object" || !("code" in err) || err.code !== "EEXIST") {
+      const code =
+        err && typeof err === "object" && "code" in err ? String(err.code) : "";
+      if (code !== "ENOTEMPTY" && code !== "EBUSY" && code !== "EPERM") {
         throw err;
       }
-      try {
-        const age = Date.now() - statSync(lockPath).mtimeMs;
-        if (age > STALE_MS) {
-          unlinkSync(lockPath);
-          continue;
-        }
-        const holder = readFileSync(lockPath, "utf8").trim().split("\n")[0] ?? "?";
-        if (attempt === 0) {
-          console.warn(`build-local: waiting on lock held by pid ${holder}…`);
-        }
-      } catch {
-        try {
-          unlinkSync(lockPath);
-        } catch {
-          /* ignore */
-        }
-        continue;
-      }
-      sleepSync(1000);
+      if (attempt === 7) throw err;
+      sleepSync(250 * (attempt + 1));
     }
   }
-  throw new Error("Timed out waiting for .next-build.lock");
 }
 
-function releaseLock() {
-  try {
-    unlinkSync(lockPath);
-  } catch {
-    /* ignore */
-  }
-}
-
-function cleanNext() {
-  rmSync(nextDir, { recursive: true, force: true });
+function prepareSources() {
+  // Wait for any in-flight J1-T3, scrub probes, then refuse to build if any remain.
+  waitForJ1Lock();
+  cleanJ1Fixtures({ wait: false });
+  assertNoJ1Fixtures();
 }
 
 function runBuildOnce() {
@@ -91,19 +71,21 @@ function runBuildOnce() {
   });
 }
 
-acquireLock();
+acquireBuildTreeLock({ label: "build-local" });
 try {
+  prepareSources();
   cleanNext();
   let code = await runBuildOnce();
   if (code !== 0) {
     console.warn("\nbuild-local: first attempt failed; cleaning .next and retrying once…\n");
+    prepareSources();
     cleanNext();
     code = await runBuildOnce();
   }
-  releaseLock();
+  releaseBuildTreeLock();
   process.exit(code);
 } catch (err) {
-  releaseLock();
+  releaseBuildTreeLock();
   console.error(err);
   process.exit(1);
 }

@@ -3,7 +3,8 @@
  * Rejects protocol-relative URLs, backslash tricks (`/\`, `%5C`), and off-site targets.
  */
 /** Signed-in areas from docs/00 §Project layout. Pages themselves are the UI workstream's. */
-const ALLOWED_ROOTS = new Set(["billing", "support", "finance", "admin", "mfa"]);
+/** Signed-in + public return targets (FH2: return to /pricing after login). */
+const ALLOWED_ROOTS = new Set(["billing", "support", "finance", "admin", "mfa", "pricing"]);
 const SEGMENT = /^[A-Za-z0-9-]+$/;
 
 function isAllowedNextPath(pathOnly: string): boolean {

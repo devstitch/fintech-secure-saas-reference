@@ -1,5 +1,12 @@
 import "server-only";
 
+import {
+  AUDIT_METADATA_KEYS,
+  type AuditMetadataKey,
+} from "@/shared/audit";
+
+export { AUDIT_METADATA_KEYS, type AuditMetadataKey };
+
 /**
  * Audit metadata allowlist — docs/fintech/08 §1.
  *
@@ -8,29 +15,6 @@ import "server-only";
  * every value must be a short primitive. Anything else is a programming error and throws, so
  * a leak fails loudly in tests instead of landing in an append-only table.
  */
-export const AUDIT_METADATA_KEYS = [
-  "reasonCode", // closed enum codes only, e.g. "duplicate", "invalid_credentials", "idle_timeout"
-  "stripeObjectId", // cus_/sub_/in_/pi_/ch_/re_/cs_/dp_ ids
-  "eventId", // evt_ id or inbox id
-  "refundId",
-  "amountCents", // refunds only
-  "currency",
-  "previousState",
-  "newState",
-  "approvedBy", // internal user id
-  "requestedBy", // internal user id
-  "targetRole", // role_changed
-  "queryHmac", // customer_lookup: HMAC of the search term, never the term
-  "resultCount",
-  "attempt",
-  "attemptedAction", // access_denied: the policy action that was refused, e.g. "refund:approve"
-  "route", // access_denied safety net: route template, never a concrete URL
-  "method",
-  "errorCode",
-  "expiresAt",
-] as const;
-
-export type AuditMetadataKey = (typeof AUDIT_METADATA_KEYS)[number];
 export type AuditMetadata = Partial<Record<AuditMetadataKey, string | number | boolean | null>>;
 
 const MAX_STRING = 200;

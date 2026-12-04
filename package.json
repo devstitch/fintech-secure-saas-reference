@@ -2,7 +2,7 @@
   "name": "fintech-secure-saas-reference",
   "version": "0.1.0",
   "private": true,
-  "description": "FinTech Secure SaaS reference \u2014 Stripe TEST MODE only, synthetic data only.",
+  "description": "FinTech Secure SaaS reference — Stripe TEST MODE only, synthetic data only.",
   "engines": {
     "node": ">=22"
   },
@@ -16,14 +16,20 @@
     "typecheck": "tsc --noEmit",
     "pretest": "node scripts/clean-j1-fixtures.mjs",
     "test": "vitest run --project unit --project integration",
+    "pretest:unit": "node scripts/clean-j1-fixtures.mjs",
     "test:unit": "vitest run --project unit",
+    "pretest:integration": "node scripts/clean-j1-fixtures.mjs",
     "test:integration": "vitest run --project integration",
+    "pretest:security": "node scripts/clean-j1-fixtures.mjs",
     "test:security": "vitest run --project security",
     "test:security:fintech": "vitest run --project security tests/security/fintech",
     "test:stripe": "vitest run --project stripe-live",
     "test:coverage:policy": "vitest run --project unit tests/unit/fj4-policy-dto.test.ts --coverage",
+    "pretest:web": "node scripts/clean-j1-fixtures.mjs",
     "test:web": "vitest run --project web",
+    "pretest:e2e": "node scripts/clean-j1-fixtures.mjs",
     "test:e2e": "playwright test",
+    "test:e2e:stripe": "playwright test tests/e2e/fh12-stripe.spec.ts",
     "db:migrate": "node scripts/db-migrate.mjs",
     "db:seed": "npx tsx --conditions=react-server prisma/seed.ts",
     "db:generate": "prisma generate",
@@ -38,6 +44,7 @@
     "ft:dashboard": "node scripts/ft-dashboard.mjs",
     "evidence:collect": "npx tsx --conditions=react-server scripts/evidence-collect.ts",
     "check:bundle": "node scripts/check-bundle.mjs",
+    "check:screenshots": "node scripts/check-screenshots.mjs",
     "check:process-env": "node scripts/check-process-env.mjs",
     "check:workflows": "node scripts/check-workflow-pins.mjs",
     "format": "prettier --write .",
@@ -52,6 +59,7 @@
     "next": "^15.5.29",
     "otpauth": "^9.6.0",
     "pino": "^9.14.0",
+    "qrcode": "^1.5.4",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "server-only": "^0.0.1",
@@ -59,11 +67,14 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
     "@eslint/eslintrc": "^3.3.1",
     "@playwright/test": "^1.55.0",
+    "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^22.18.0",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@typescript-eslint/eslint-plugin": "^8.43.0",
@@ -74,8 +85,10 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-security": "^3.0.1",
     "jsdom": "^31.0.1",
+    "postcss": "^8.5.34",
     "prettier": "^3.6.2",
     "prisma": "^6.16.1",
+    "tailwindcss": "^4.3.5",
     "tsx": "^4.20.5",
     "typescript": "^5.9.2",
     "vitest": "^3.2.4"
@@ -88,7 +101,7 @@
     "@prisma/client@6.19.3": true
   },
   "overrides": {
-    "postcss": "^8.5.32",
+    "postcss": "^8.5.34",
     "sharp": "^0.35.5"
   }
 }

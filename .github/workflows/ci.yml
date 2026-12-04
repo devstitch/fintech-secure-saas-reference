@@ -187,13 +187,30 @@ jobs:
         run: node scripts/check-workflow-pins.mjs
 
       - name: Build + bundle check
-        # The build needs no app configuration or secrets (FJ2). Docker image needs standalone.
-        run: npm run build && npm run check:bundle
-        env:
-          STANDALONE_OUTPUT: "1"
+        # The build needs no app configuration or secrets (FJ2): build with an empty environment so a
+        # page that touches env/Prisma at build time (e.g. a missing `await connection()`) fails here.
+        run: env -i PATH="$PATH" HOME="$HOME" STANDALONE_OUTPUT=1 npm run build && npm run check:bundle
 
-      # Web component tests (test:web), seed and Playwright e2e are added back when they exist:
-      # tests/web + tests/e2e in FH1+ (UI workstream), db:seed in FJ3.
+      - name: Seed synthetic personas
+        # Fresh random password per run (docs/fintech/14: SEED_PASSWORD is never committed).
+        run: |
+          SEED_PASSWORD="$(openssl rand -base64 24)"
+          echo "::add-mask::$SEED_PASSWORD"
+          echo "SEED_PASSWORD=$SEED_PASSWORD" >> "$GITHUB_ENV"
+          SEED_PASSWORD="$SEED_PASSWORD" npm run db:seed
+
+      - name: Web component tests
+        run: npm run test:web
+
+      - name: Playwright e2e (live @stripe self-skips)
+        # Live Stripe Checkout/CLI is opt-in locally: STRIPE_E2E=1 npm run test:e2e:stripe
+        # webServer uses `next dev` so Stripe TEST keys are accepted (not next start / production).
+        run: |
+          npx playwright install chromium --with-deps
+          npm run test:e2e
+        env:
+          COOKIE_SECURE: "false"
+          NODE_ENV: development
 
   container:
     runs-on: ubuntu-latest

@@ -1,0 +1,1730 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`FH1 shell, roles, navigation, layouts > FH1-T1 navigation per role (ADMIN) 1`] = `
+<div>
+  <div
+    class="min-h-screen bg-landing-surface"
+    data-role="ADMIN"
+    data-sidebar-collapsed="false"
+    data-testid="role-shell"
+    data-title="Admin"
+  >
+    <div
+      class="flex min-h-screen"
+    >
+      <aside
+        class="fixed inset-y-0 left-0 z-50 flex flex-col border-r border-landing-outline-variant bg-landing-surface-lowest transition-[width,transform] duration-200 md:static md:translate-x-0 md:w-60 w-60 -translate-x-full md:translate-x-0"
+        data-collapsed="false"
+        data-testid="app-sidebar"
+      >
+        <div
+          class="flex items-center gap-2 border-b border-landing-outline-variant px-3 py-3 justify-between"
+          data-role="ADMIN"
+          data-testid="app-header"
+        >
+          <a
+            class="inline-flex min-w-0 items-center gap-2.5 font-landing text-sm font-semibold text-landing-ink no-underline hover:text-landing-ink"
+            href="/admin"
+            title="FinTech Secure SaaS"
+          >
+            <span
+              aria-hidden="true"
+              class="grid size-8 shrink-0 place-items-center rounded-md bg-landing-primary text-landing-on-primary"
+            >
+              <svg
+                aria-hidden="true"
+                class="shrink-0"
+                fill="none"
+                focusable="false"
+                height="18"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+                width="18"
+              >
+                <path
+                  d="M12 3 5 6v5c0 5 3.5 8.5 7 10 3.5-1.5 7-5 7-10V6l-7-3Z"
+                />
+                <path
+                  d="M12 11v3"
+                />
+                <circle
+                  cx="12"
+                  cy="9.5"
+                  fill="currentColor"
+                  r="1"
+                  stroke="none"
+                />
+              </svg>
+            </span>
+            <span
+              class="truncate"
+            >
+              FinTech Secure SaaS
+            </span>
+          </a>
+          <button
+            aria-label="Close menu"
+            class="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-landing-outline-variant md:hidden"
+            type="button"
+          >
+            ✕
+          </button>
+        </div>
+        <div
+          class="px-3 pt-4 pb-2"
+        >
+          <p
+            class="m-0 text-xs font-semibold tracking-wide text-landing-muted uppercase"
+          >
+            Workspace
+          </p>
+        </div>
+        <nav
+          aria-label="Area"
+          class="flex-1 px-2 pb-2"
+          data-role="ADMIN"
+          data-testid="role-nav"
+        >
+          <ul
+            class="m-0 flex list-none flex-col gap-1 p-0"
+          >
+            <li>
+              <a
+                aria-current="page"
+                aria-label="Admin"
+                class="group relative inline-flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-semibold no-underline transition-colors bg-landing-primary-container text-landing-on-primary-container"
+                href="/admin"
+              >
+                <span
+                  aria-hidden="true"
+                  class="opacity-90"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="shrink-0"
+                    fill="none"
+                    focusable="false"
+                    height="18"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    viewBox="0 0 24 24"
+                    width="18"
+                  >
+                    <path
+                      d="M12 3 5 6v5c0 5 3.5 8.5 7 10 3.5-1.5 7-5 7-10V6l-7-3Z"
+                    />
+                    <path
+                      d="M12 11v3"
+                    />
+                    <circle
+                      cx="12"
+                      cy="9.5"
+                      fill="currentColor"
+                      r="1"
+                      stroke="none"
+                    />
+                  </svg>
+                </span>
+                <span
+                  class=""
+                >
+                  Admin
+                </span>
+              </a>
+            </li>
+            <li>
+              <a
+                aria-label="Users"
+                class="group relative inline-flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-semibold no-underline transition-colors text-landing-muted hover:bg-landing-surface-low hover:text-landing-ink"
+                href="/admin/users"
+              >
+                <span
+                  aria-hidden="true"
+                  class="opacity-90"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="shrink-0"
+                    fill="none"
+                    focusable="false"
+                    height="18"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    viewBox="0 0 24 24"
+                    width="18"
+                  >
+                    <circle
+                      cx="12"
+                      cy="8"
+                      r="3.5"
+                    />
+                    <path
+                      d="M5.5 19a6.5 6.5 0 0 1 13 0"
+                    />
+                  </svg>
+                </span>
+                <span
+                  class=""
+                >
+                  Users
+                </span>
+              </a>
+            </li>
+            <li>
+              <a
+                aria-label="Webhooks"
+                class="group relative inline-flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-semibold no-underline transition-colors text-landing-muted hover:bg-landing-surface-low hover:text-landing-ink"
+                href="/admin/webhooks"
+              >
+                <span
+                  aria-hidden="true"
+                  class="opacity-90"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="shrink-0"
+                    fill="none"
+                    focusable="false"
+                    height="18"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    viewBox="0 0 24 24"
+                    width="18"
+                  >
+                    <circle
+                      cx="12"
+                      cy="6.5"
+                      r="2.5"
+                    />
+                    <circle
+                      cx="6.5"
+                      cy="16.5"
+                      r="2.5"
+                    />
+                    <circle
+                      cx="17.5"
+                      cy="16.5"
+                      r="2.5"
+                    />
+                    <path
+                      d="M12 9v3.5L8.5 15"
+                    />
+                    <path
+                      d="M12 12.5 15.5 15"
+                    />
+                  </svg>
+                </span>
+                <span
+                  class=""
+                >
+                  Webhooks
+                </span>
+              </a>
+            </li>
+            <li>
+              <a
+                aria-label="Access review"
+                class="group relative inline-flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-semibold no-underline transition-colors text-landing-muted hover:bg-landing-surface-low hover:text-landing-ink"
+                href="/admin/access-review"
+              >
+                <span
+                  aria-hidden="true"
+                  class="opacity-90"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="shrink-0"
+                    fill="none"
+                    focusable="false"
+                    height="18"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    viewBox="0 0 24 24"
+                    width="18"
+                  >
+                    <circle
+                      cx="12"
+                      cy="8"
+                      r="3.5"
+                    />
+                    <path
+                      d="M5.5 19a6.5 6.5 0 0 1 13 0"
+                    />
+                  </svg>
+                </span>
+                <span
+                  class=""
+                >
+                  Access review
+                </span>
+              </a>
+            </li>
+            <li>
+              <a
+                aria-label="Audit"
+                class="group relative inline-flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-semibold no-underline transition-colors text-landing-muted hover:bg-landing-surface-low hover:text-landing-ink"
+                href="/admin/audit"
+              >
+                <span
+                  aria-hidden="true"
+                  class="opacity-90"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="shrink-0"
+                    fill="none"
+                    focusable="false"
+                    height="18"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    viewBox="0 0 24 24"
+                    width="18"
+                  >
+                    <ellipse
+                      cx="12"
+                      cy="6"
+                      rx="7"
+                      ry="3"
+                    />
+                    <path
+                      d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"
+                    />
+                    <path
+                      d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"
+                    />
+                  </svg>
+                </span>
+                <span
+                  class=""
+                >
+                  Audit
+                </span>
+              </a>
+            </li>
+            <li>
+              <a
+                aria-label="KYC"
+                class="group relative inline-flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-semibold no-underline transition-colors text-landing-muted hover:bg-landing-surface-low hover:text-landing-ink"
+                href="/admin/kyc"
+              >
+                <span
+                  aria-hidden="true"
+                  class="opacity-90"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="shrink-0"
+                    fill="none"
+                    focusable="false"
+                    height="18"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    viewBox="0 0 24 24"
+                    width="18"
+                  >
+                    <path
+                      d="M12 3 5 6v5c0 5 3.5 8.5 7 10 3.5-1.5 7-5 7-10V6l-7-3Z"
+                    />
+                    <path
+                      d="m9.5 12 1.8 1.8L15 10"
+                    />
+                  </svg>
+                </span>
+                <span
+                  class=""
+                >
+                  KYC
+                </span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <div
+          class="mt-auto space-y-1 border-t border-landing-outline-variant px-2 py-3"
+        >
+          <button
+            aria-label="Sign out"
+            class="group relative inline-flex w-full cursor-pointer items-center gap-2.5 rounded-md border border-landing-outline-variant bg-landing-surface-lowest px-3 py-2 text-sm font-semibold text-landing-ink hover:bg-landing-surface-low disabled:opacity-65"
+            data-testid="sidebar-sign-out"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="shrink-0"
+              fill="none"
+              focusable="false"
+              height="18"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+              width="18"
+            >
+              <path
+                d="M10 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h4"
+              />
+              <path
+                d="M14 12H21"
+              />
+              <path
+                d="m18 8 4 4-4 4"
+              />
+            </svg>
+            <span
+              class=""
+            >
+              Sign out
+            </span>
+          </button>
+        </div>
+      </aside>
+      <div
+        class="flex min-w-0 flex-1 flex-col"
+      >
+        <div
+          class="flex items-center gap-2 border-b px-3 py-1.5 text-sm font-semibold tracking-wide md:px-4 staff-header staff-header--admin border-red-600 bg-role-admin-bg text-role-admin"
+          data-header-tone="admin"
+          data-role="ADMIN"
+          data-testid="staff-header"
+        >
+          <span
+            data-testid="staff-header-label"
+          >
+            Admin area
+          </span>
+        </div>
+        <header
+          class="flex items-center justify-between gap-3 border-b border-landing-outline-variant bg-landing-surface-lowest px-3 py-2.5 md:px-4"
+        >
+          <div
+            class="flex items-center gap-2"
+          >
+            <button
+              aria-expanded="false"
+              aria-label="Open menu"
+              class="inline-flex size-9 cursor-pointer items-center justify-center rounded-md border border-landing-outline-variant text-landing-ink hover:bg-landing-surface-low md:hidden"
+              data-testid="sidebar-mobile-open"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="shrink-0"
+                fill="none"
+                focusable="false"
+                height="18"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+                width="18"
+              >
+                <path
+                  d="M4 7h16"
+                />
+                <path
+                  d="M4 12h16"
+                />
+                <path
+                  d="M4 17h16"
+                />
+              </svg>
+            </button>
+            <button
+              aria-expanded="true"
+              aria-label="Collapse sidebar"
+              class="group relative hidden size-9 cursor-pointer items-center justify-center rounded-md border border-landing-outline-variant text-landing-ink hover:bg-landing-surface-low md:inline-flex"
+              data-testid="sidebar-collapse"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="shrink-0"
+                fill="none"
+                focusable="false"
+                height="18"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+                width="18"
+              >
+                <rect
+                  height="16"
+                  rx="2"
+                  width="18"
+                  x="3"
+                  y="4"
+                />
+                <path
+                  d="M9 4v16"
+                />
+              </svg>
+              <span
+                class="pointer-events-none absolute top-1/2 left-[calc(100%+0.55rem)] z-30 -translate-y-1/2 whitespace-nowrap rounded-md bg-landing-ink px-2 py-1 text-xs font-semibold text-white opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                role="tooltip"
+              >
+                Collapse sidebar
+              </span>
+            </button>
+            <p
+              class="m-0 hidden text-sm font-semibold text-landing-ink sm:block"
+            >
+              Admin
+            </p>
+            <p
+              class="sr-only"
+            >
+              Admin
+            </p>
+          </div>
+          <div
+            class="relative"
+            data-testid="account-menu"
+          >
+            <button
+              aria-controls="«r3»"
+              aria-expanded="false"
+              aria-haspopup="menu"
+              aria-label="Account menu"
+              class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-landing-outline-variant bg-landing-primary text-landing-on-primary hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-secondary"
+              data-testid="account-avatar"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="shrink-0"
+                fill="none"
+                focusable="false"
+                height="18"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+                width="18"
+              >
+                <circle
+                  cx="12"
+                  cy="8"
+                  r="3.5"
+                />
+                <path
+                  d="M5.5 19a6.5 6.5 0 0 1 13 0"
+                />
+              </svg>
+            </button>
+            <span
+              class="sr-only"
+            >
+              <span
+                class="inline-flex items-center rounded-full border border-border bg-bg px-2.5 py-0.5 text-xs font-semibold tracking-wider text-muted uppercase"
+                data-role="ADMIN"
+                data-testid="role-badge"
+              >
+                Admin
+              </span>
+            </span>
+          </div>
+        </header>
+        <main
+          class="min-w-0 flex-1 px-[clamp(1rem,3vw,2.5rem)] py-6"
+        >
+          <div>
+            content
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`FH1 shell, roles, navigation, layouts > FH1-T1 navigation per role (CUSTOMER) 1`] = `
+<div>
+  <div
+    class="min-h-screen bg-landing-surface"
+    data-role="CUSTOMER"
+    data-sidebar-collapsed="false"
+    data-testid="role-shell"
+    data-title="Billing"
+  >
+    <div
+      class="flex min-h-screen"
+    >
+      <aside
+        class="fixed inset-y-0 left-0 z-50 flex flex-col border-r border-landing-outline-variant bg-landing-surface-lowest transition-[width,transform] duration-200 md:static md:translate-x-0 md:w-60 w-60 -translate-x-full md:translate-x-0"
+        data-collapsed="false"
+        data-testid="app-sidebar"
+      >
+        <div
+          class="flex items-center gap-2 border-b border-landing-outline-variant px-3 py-3 justify-between"
+          data-role="CUSTOMER"
+          data-testid="app-header"
+        >
+          <a
+            class="inline-flex min-w-0 items-center gap-2.5 font-landing text-sm font-semibold text-landing-ink no-underline hover:text-landing-ink"
+            href="/billing"
+            title="FinTech Secure SaaS"
+          >
+            <span
+              aria-hidden="true"
+              class="grid size-8 shrink-0 place-items-center rounded-md bg-landing-primary text-landing-on-primary"
+            >
+              <svg
+                aria-hidden="true"
+                class="shrink-0"
+                fill="none"
+                focusable="false"
+                height="18"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+                width="18"
+              >
+                <path
+                  d="M12 3 5 6v5c0 5 3.5 8.5 7 10 3.5-1.5 7-5 7-10V6l-7-3Z"
+                />
+                <path
+                  d="M12 11v3"
+                />
+                <circle
+                  cx="12"
+                  cy="9.5"
+                  fill="currentColor"
+                  r="1"
+                  stroke="none"
+                />
+              </svg>
+            </span>
+            <span
+              class="truncate"
+            >
+              FinTech Secure SaaS
+            </span>
+          </a>
+          <button
+            aria-label="Close menu"
+            class="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-landing-outline-variant md:hidden"
+            type="button"
+          >
+            ✕
+          </button>
+        </div>
+        <div
+          class="px-3 pt-4 pb-2"
+        >
+          <p
+            class="m-0 text-xs font-semibold tracking-wide text-landing-muted uppercase"
+          >
+            Account
+          </p>
+        </div>
+        <nav
+          aria-label="Area"
+          class="flex-1 px-2 pb-2"
+          data-role="CUSTOMER"
+          data-testid="role-nav"
+        >
+          <ul
+            class="m-0 flex list-none flex-col gap-1 p-0"
+          >
+            <li>
+              <a
+                aria-current="page"
+                aria-label="Billing"
+                class="group relative inline-flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-semibold no-underline transition-colors bg-landing-primary-container text-landing-on-primary-container"
+                href="/billing"
+              >
+                <span
+                  aria-hidden="true"
+                  class="opacity-90"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="shrink-0"
+                    fill="none"
+                    focusable="false"
+                    height="18"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    viewBox="0 0 24 24"
+                    width="18"
+                  >
+                    <rect
+                      height="12"
+                      rx="2"
+                      width="18"
+                      x="3"
+                      y="6"
+                    />
+                    <path
+                      d="M3 10h18"
+                    />
+                    <path
+                      d="M7 15h3"
+                    />
+                  </svg>
+                </span>
+                <span
+                  class=""
+                >
+                  Billing
+                </span>
+              </a>
+            </li>
+            <li>
+              <a
+                aria-label="Identity"
+                class="group relative inline-flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-semibold no-underline transition-colors text-landing-muted hover:bg-landing-surface-low hover:text-landing-ink"
+                href="/kyc"
+              >
+                <span
+                  aria-hidden="true"
+                  class="opacity-90"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="shrink-0"
+                    fill="none"
+                    focusable="false"
+                    height="18"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    viewBox="0 0 24 24"
+                    width="18"
+                  >
+                    <path
+                      d="M12 3 5 6v5c0 5 3.5 8.5 7 10 3.5-1.5 7-5 7-10V6l-7-3Z"
+                    />
+                    <path
+                      d="m9.5 12 1.8 1.8L15 10"
+                    />
+                  </svg>
+                </span>
+                <span
+                  class=""
+                >
+                  Identity
+                </span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <div
+          class="mt-auto space-y-1 border-t border-landing-outline-variant px-2 py-3"
+        >
+          <a
+            aria-label="View plans"
+            class="group relative inline-flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-landing-muted no-underline hover:bg-landing-surface-low hover:text-landing-ink"
+            href="/pricing"
+          >
+            <svg
+              aria-hidden="true"
+              class="shrink-0"
+              fill="none"
+              focusable="false"
+              height="18"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+              width="18"
+            >
+              <path
+                d="M12 3 5 6v5c0 5 3.5 8.5 7 10 3.5-1.5 7-5 7-10V6l-7-3Z"
+              />
+              <path
+                d="M12 11v3"
+              />
+              <circle
+                cx="12"
+                cy="9.5"
+                fill="currentColor"
+                r="1"
+                stroke="none"
+              />
+            </svg>
+            <span
+              class=""
+            >
+              View plans
+            </span>
+          </a>
+          <button
+            aria-label="Sign out"
+            class="group relative inline-flex w-full cursor-pointer items-center gap-2.5 rounded-md border border-landing-outline-variant bg-landing-surface-lowest px-3 py-2 text-sm font-semibold text-landing-ink hover:bg-landing-surface-low disabled:opacity-65"
+            data-testid="sidebar-sign-out"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="shrink-0"
+              fill="none"
+              focusable="false"
+              height="18"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+              width="18"
+            >
+              <path
+                d="M10 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h4"
+              />
+              <path
+                d="M14 12H21"
+              />
+              <path
+                d="m18 8 4 4-4 4"
+              />
+            </svg>
+            <span
+              class=""
+            >
+              Sign out
+            </span>
+          </button>
+        </div>
+      </aside>
+      <div
+        class="flex min-w-0 flex-1 flex-col"
+      >
+        <header
+          class="flex items-center justify-between gap-3 border-b border-landing-outline-variant bg-landing-surface-lowest px-3 py-2.5 md:px-4"
+        >
+          <div
+            class="flex items-center gap-2"
+          >
+            <button
+              aria-expanded="false"
+              aria-label="Open menu"
+              class="inline-flex size-9 cursor-pointer items-center justify-center rounded-md border border-landing-outline-variant text-landing-ink hover:bg-landing-surface-low md:hidden"
+              data-testid="sidebar-mobile-open"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="shrink-0"
+                fill="none"
+                focusable="false"
+                height="18"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+                width="18"
+              >
+                <path
+                  d="M4 7h16"
+                />
+                <path
+                  d="M4 12h16"
+                />
+                <path
+                  d="M4 17h16"
+                />
+              </svg>
+            </button>
+            <button
+              aria-expanded="true"
+              aria-label="Collapse sidebar"
+              class="group relative hidden size-9 cursor-pointer items-center justify-center rounded-md border border-landing-outline-variant text-landing-ink hover:bg-landing-surface-low md:inline-flex"
+              data-testid="sidebar-collapse"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="shrink-0"
+                fill="none"
+                focusable="false"
+                height="18"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+                width="18"
+              >
+                <rect
+                  height="16"
+                  rx="2"
+                  width="18"
+                  x="3"
+                  y="4"
+                />
+                <path
+                  d="M9 4v16"
+                />
+              </svg>
+              <span
+                class="pointer-events-none absolute top-1/2 left-[calc(100%+0.55rem)] z-30 -translate-y-1/2 whitespace-nowrap rounded-md bg-landing-ink px-2 py-1 text-xs font-semibold text-white opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                role="tooltip"
+              >
+                Collapse sidebar
+              </span>
+            </button>
+            <p
+              class="m-0 hidden text-sm font-semibold text-landing-ink sm:block"
+            >
+              Billing
+            </p>
+            <p
+              class="sr-only"
+            >
+              Billing
+            </p>
+          </div>
+          <div
+            class="relative"
+            data-testid="account-menu"
+          >
+            <button
+              aria-controls="«r0»"
+              aria-expanded="false"
+              aria-haspopup="menu"
+              aria-label="Account menu"
+              class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-landing-outline-variant bg-landing-primary text-landing-on-primary hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-secondary"
+              data-testid="account-avatar"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="shrink-0"
+                fill="none"
+                focusable="false"
+                height="18"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+                width="18"
+              >
+                <circle
+                  cx="12"
+                  cy="8"
+                  r="3.5"
+                />
+                <path
+                  d="M5.5 19a6.5 6.5 0 0 1 13 0"
+                />
+              </svg>
+            </button>
+            <span
+              class="sr-only"
+            >
+              <span
+                class="inline-flex items-center rounded-full border border-border bg-bg px-2.5 py-0.5 text-xs font-semibold tracking-wider text-muted uppercase"
+                data-role="CUSTOMER"
+                data-testid="role-badge"
+              >
+                Customer
+              </span>
+            </span>
+          </div>
+        </header>
+        <main
+          class="min-w-0 flex-1"
+        >
+          <div>
+            content
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`FH1 shell, roles, navigation, layouts > FH1-T1 navigation per role (FINANCE) 1`] = `
+<div>
+  <div
+    class="min-h-screen bg-landing-surface"
+    data-role="FINANCE"
+    data-sidebar-collapsed="false"
+    data-testid="role-shell"
+    data-title="Finance"
+  >
+    <div
+      class="flex min-h-screen"
+    >
+      <aside
+        class="fixed inset-y-0 left-0 z-50 flex flex-col border-r border-landing-outline-variant bg-landing-surface-lowest transition-[width,transform] duration-200 md:static md:translate-x-0 md:w-60 w-60 -translate-x-full md:translate-x-0"
+        data-collapsed="false"
+        data-testid="app-sidebar"
+      >
+        <div
+          class="flex items-center gap-2 border-b border-landing-outline-variant px-3 py-3 justify-between"
+          data-role="FINANCE"
+          data-testid="app-header"
+        >
+          <a
+            class="inline-flex min-w-0 items-center gap-2.5 font-landing text-sm font-semibold text-landing-ink no-underline hover:text-landing-ink"
+            href="/finance"
+            title="FinTech Secure SaaS"
+          >
+            <span
+              aria-hidden="true"
+              class="grid size-8 shrink-0 place-items-center rounded-md bg-landing-primary text-landing-on-primary"
+            >
+              <svg
+                aria-hidden="true"
+                class="shrink-0"
+                fill="none"
+                focusable="false"
+                height="18"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+                width="18"
+              >
+                <path
+                  d="M12 3 5 6v5c0 5 3.5 8.5 7 10 3.5-1.5 7-5 7-10V6l-7-3Z"
+                />
+                <path
+                  d="M12 11v3"
+                />
+                <circle
+                  cx="12"
+                  cy="9.5"
+                  fill="currentColor"
+                  r="1"
+                  stroke="none"
+                />
+              </svg>
+            </span>
+            <span
+              class="truncate"
+            >
+              FinTech Secure SaaS
+            </span>
+          </a>
+          <button
+            aria-label="Close menu"
+            class="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-landing-outline-variant md:hidden"
+            type="button"
+          >
+            ✕
+          </button>
+        </div>
+        <div
+          class="px-3 pt-4 pb-2"
+        >
+          <p
+            class="m-0 text-xs font-semibold tracking-wide text-landing-muted uppercase"
+          >
+            Workspace
+          </p>
+        </div>
+        <nav
+          aria-label="Area"
+          class="flex-1 px-2 pb-2"
+          data-role="FINANCE"
+          data-testid="role-nav"
+        >
+          <ul
+            class="m-0 flex list-none flex-col gap-1 p-0"
+          >
+            <li>
+              <a
+                aria-current="page"
+                aria-label="Finance"
+                class="group relative inline-flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-semibold no-underline transition-colors bg-landing-primary-container text-landing-on-primary-container"
+                href="/finance"
+              >
+                <span
+                  aria-hidden="true"
+                  class="opacity-90"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="shrink-0"
+                    fill="none"
+                    focusable="false"
+                    height="18"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    viewBox="0 0 24 24"
+                    width="18"
+                  >
+                    <path
+                      d="M7 3h10v18l-2-1.5L13 21l-2-1.5L9 21l-2-1.5L5 21V3h2Z"
+                    />
+                    <path
+                      d="M9 8h6"
+                    />
+                    <path
+                      d="M9 12h6"
+                    />
+                    <path
+                      d="M9 16h4"
+                    />
+                  </svg>
+                </span>
+                <span
+                  class=""
+                >
+                  Finance
+                </span>
+              </a>
+            </li>
+            <li>
+              <a
+                aria-label="Refunds"
+                class="group relative inline-flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-semibold no-underline transition-colors text-landing-muted hover:bg-landing-surface-low hover:text-landing-ink"
+                href="/finance/refunds"
+              >
+                <span
+                  aria-hidden="true"
+                  class="opacity-90"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="shrink-0"
+                    fill="none"
+                    focusable="false"
+                    height="18"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    viewBox="0 0 24 24"
+                    width="18"
+                  >
+                    <path
+                      d="M7 3h10v18l-2-1.5L13 21l-2-1.5L9 21l-2-1.5L5 21V3h2Z"
+                    />
+                    <path
+                      d="M9 8h6"
+                    />
+                    <path
+                      d="M9 12h6"
+                    />
+                    <path
+                      d="M9 16h4"
+                    />
+                  </svg>
+                </span>
+                <span
+                  class=""
+                >
+                  Refunds
+                </span>
+              </a>
+            </li>
+            <li>
+              <a
+                aria-label="Audit"
+                class="group relative inline-flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-semibold no-underline transition-colors text-landing-muted hover:bg-landing-surface-low hover:text-landing-ink"
+                href="/finance/audit"
+              >
+                <span
+                  aria-hidden="true"
+                  class="opacity-90"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="shrink-0"
+                    fill="none"
+                    focusable="false"
+                    height="18"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    viewBox="0 0 24 24"
+                    width="18"
+                  >
+                    <ellipse
+                      cx="12"
+                      cy="6"
+                      rx="7"
+                      ry="3"
+                    />
+                    <path
+                      d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"
+                    />
+                    <path
+                      d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"
+                    />
+                  </svg>
+                </span>
+                <span
+                  class=""
+                >
+                  Audit
+                </span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <div
+          class="mt-auto space-y-1 border-t border-landing-outline-variant px-2 py-3"
+        >
+          <button
+            aria-label="Sign out"
+            class="group relative inline-flex w-full cursor-pointer items-center gap-2.5 rounded-md border border-landing-outline-variant bg-landing-surface-lowest px-3 py-2 text-sm font-semibold text-landing-ink hover:bg-landing-surface-low disabled:opacity-65"
+            data-testid="sidebar-sign-out"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="shrink-0"
+              fill="none"
+              focusable="false"
+              height="18"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+              width="18"
+            >
+              <path
+                d="M10 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h4"
+              />
+              <path
+                d="M14 12H21"
+              />
+              <path
+                d="m18 8 4 4-4 4"
+              />
+            </svg>
+            <span
+              class=""
+            >
+              Sign out
+            </span>
+          </button>
+        </div>
+      </aside>
+      <div
+        class="flex min-w-0 flex-1 flex-col"
+      >
+        <div
+          class="flex items-center gap-2 border-b px-3 py-1.5 text-sm font-semibold tracking-wide md:px-4 staff-header staff-header--finance border-amber-500 bg-role-finance-bg text-role-finance"
+          data-header-tone="finance"
+          data-role="FINANCE"
+          data-testid="staff-header"
+        >
+          <span
+            data-testid="staff-header-label"
+          >
+            Finance area
+          </span>
+        </div>
+        <header
+          class="flex items-center justify-between gap-3 border-b border-landing-outline-variant bg-landing-surface-lowest px-3 py-2.5 md:px-4"
+        >
+          <div
+            class="flex items-center gap-2"
+          >
+            <button
+              aria-expanded="false"
+              aria-label="Open menu"
+              class="inline-flex size-9 cursor-pointer items-center justify-center rounded-md border border-landing-outline-variant text-landing-ink hover:bg-landing-surface-low md:hidden"
+              data-testid="sidebar-mobile-open"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="shrink-0"
+                fill="none"
+                focusable="false"
+                height="18"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+                width="18"
+              >
+                <path
+                  d="M4 7h16"
+                />
+                <path
+                  d="M4 12h16"
+                />
+                <path
+                  d="M4 17h16"
+                />
+              </svg>
+            </button>
+            <button
+              aria-expanded="true"
+              aria-label="Collapse sidebar"
+              class="group relative hidden size-9 cursor-pointer items-center justify-center rounded-md border border-landing-outline-variant text-landing-ink hover:bg-landing-surface-low md:inline-flex"
+              data-testid="sidebar-collapse"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="shrink-0"
+                fill="none"
+                focusable="false"
+                height="18"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+                width="18"
+              >
+                <rect
+                  height="16"
+                  rx="2"
+                  width="18"
+                  x="3"
+                  y="4"
+                />
+                <path
+                  d="M9 4v16"
+                />
+              </svg>
+              <span
+                class="pointer-events-none absolute top-1/2 left-[calc(100%+0.55rem)] z-30 -translate-y-1/2 whitespace-nowrap rounded-md bg-landing-ink px-2 py-1 text-xs font-semibold text-white opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                role="tooltip"
+              >
+                Collapse sidebar
+              </span>
+            </button>
+            <p
+              class="m-0 hidden text-sm font-semibold text-landing-ink sm:block"
+            >
+              Finance
+            </p>
+            <p
+              class="sr-only"
+            >
+              Finance
+            </p>
+          </div>
+          <div
+            class="relative"
+            data-testid="account-menu"
+          >
+            <button
+              aria-controls="«r2»"
+              aria-expanded="false"
+              aria-haspopup="menu"
+              aria-label="Account menu"
+              class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-landing-outline-variant bg-landing-primary text-landing-on-primary hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-secondary"
+              data-testid="account-avatar"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="shrink-0"
+                fill="none"
+                focusable="false"
+                height="18"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+                width="18"
+              >
+                <circle
+                  cx="12"
+                  cy="8"
+                  r="3.5"
+                />
+                <path
+                  d="M5.5 19a6.5 6.5 0 0 1 13 0"
+                />
+              </svg>
+            </button>
+            <span
+              class="sr-only"
+            >
+              <span
+                class="inline-flex items-center rounded-full border border-border bg-bg px-2.5 py-0.5 text-xs font-semibold tracking-wider text-muted uppercase"
+                data-role="FINANCE"
+                data-testid="role-badge"
+              >
+                Finance
+              </span>
+            </span>
+          </div>
+        </header>
+        <main
+          class="min-w-0 flex-1 px-[clamp(1rem,3vw,2.5rem)] py-6"
+        >
+          <div>
+            content
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`FH1 shell, roles, navigation, layouts > FH1-T1 navigation per role (SUPPORT) 1`] = `
+<div>
+  <div
+    class="min-h-screen bg-landing-surface"
+    data-role="SUPPORT"
+    data-sidebar-collapsed="false"
+    data-testid="role-shell"
+    data-title="Customer lookup"
+  >
+    <div
+      class="flex min-h-screen"
+    >
+      <aside
+        class="fixed inset-y-0 left-0 z-50 flex flex-col border-r border-landing-outline-variant bg-landing-surface-lowest transition-[width,transform] duration-200 md:static md:translate-x-0 md:w-60 w-60 -translate-x-full md:translate-x-0"
+        data-collapsed="false"
+        data-testid="app-sidebar"
+      >
+        <div
+          class="flex items-center gap-2 border-b border-landing-outline-variant px-3 py-3 justify-between"
+          data-role="SUPPORT"
+          data-testid="app-header"
+        >
+          <a
+            class="inline-flex min-w-0 items-center gap-2.5 font-landing text-sm font-semibold text-landing-ink no-underline hover:text-landing-ink"
+            href="/support"
+            title="FinTech Secure SaaS"
+          >
+            <span
+              aria-hidden="true"
+              class="grid size-8 shrink-0 place-items-center rounded-md bg-landing-primary text-landing-on-primary"
+            >
+              <svg
+                aria-hidden="true"
+                class="shrink-0"
+                fill="none"
+                focusable="false"
+                height="18"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+                width="18"
+              >
+                <path
+                  d="M12 3 5 6v5c0 5 3.5 8.5 7 10 3.5-1.5 7-5 7-10V6l-7-3Z"
+                />
+                <path
+                  d="M12 11v3"
+                />
+                <circle
+                  cx="12"
+                  cy="9.5"
+                  fill="currentColor"
+                  r="1"
+                  stroke="none"
+                />
+              </svg>
+            </span>
+            <span
+              class="truncate"
+            >
+              FinTech Secure SaaS
+            </span>
+          </a>
+          <button
+            aria-label="Close menu"
+            class="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-landing-outline-variant md:hidden"
+            type="button"
+          >
+            ✕
+          </button>
+        </div>
+        <div
+          class="px-3 pt-4 pb-2"
+        >
+          <p
+            class="m-0 text-xs font-semibold tracking-wide text-landing-muted uppercase"
+          >
+            Workspace
+          </p>
+        </div>
+        <nav
+          aria-label="Area"
+          class="flex-1 px-2 pb-2"
+          data-role="SUPPORT"
+          data-testid="role-nav"
+        >
+          <ul
+            class="m-0 flex list-none flex-col gap-1 p-0"
+          >
+            <li>
+              <a
+                aria-current="page"
+                aria-label="Customer lookup"
+                class="group relative inline-flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-semibold no-underline transition-colors bg-landing-primary-container text-landing-on-primary-container"
+                href="/support"
+              >
+                <span
+                  aria-hidden="true"
+                  class="opacity-90"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="shrink-0"
+                    fill="none"
+                    focusable="false"
+                    height="18"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    viewBox="0 0 24 24"
+                    width="18"
+                  >
+                    <circle
+                      cx="12"
+                      cy="8"
+                      r="3.5"
+                    />
+                    <path
+                      d="M5.5 19a6.5 6.5 0 0 1 13 0"
+                    />
+                  </svg>
+                </span>
+                <span
+                  class=""
+                >
+                  Customer lookup
+                </span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <div
+          class="mt-auto space-y-1 border-t border-landing-outline-variant px-2 py-3"
+        >
+          <button
+            aria-label="Sign out"
+            class="group relative inline-flex w-full cursor-pointer items-center gap-2.5 rounded-md border border-landing-outline-variant bg-landing-surface-lowest px-3 py-2 text-sm font-semibold text-landing-ink hover:bg-landing-surface-low disabled:opacity-65"
+            data-testid="sidebar-sign-out"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="shrink-0"
+              fill="none"
+              focusable="false"
+              height="18"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+              width="18"
+            >
+              <path
+                d="M10 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h4"
+              />
+              <path
+                d="M14 12H21"
+              />
+              <path
+                d="m18 8 4 4-4 4"
+              />
+            </svg>
+            <span
+              class=""
+            >
+              Sign out
+            </span>
+          </button>
+        </div>
+      </aside>
+      <div
+        class="flex min-w-0 flex-1 flex-col"
+      >
+        <div
+          class="flex items-center gap-2 border-b px-3 py-1.5 text-sm font-semibold tracking-wide md:px-4 staff-header staff-header--support border-[#c5ced6] bg-role-support-bg text-role-support"
+          data-header-tone="support"
+          data-role="SUPPORT"
+          data-testid="staff-header"
+        >
+          <span
+            data-testid="staff-header-label"
+          >
+            Support area
+          </span>
+        </div>
+        <header
+          class="flex items-center justify-between gap-3 border-b border-landing-outline-variant bg-landing-surface-lowest px-3 py-2.5 md:px-4"
+        >
+          <div
+            class="flex items-center gap-2"
+          >
+            <button
+              aria-expanded="false"
+              aria-label="Open menu"
+              class="inline-flex size-9 cursor-pointer items-center justify-center rounded-md border border-landing-outline-variant text-landing-ink hover:bg-landing-surface-low md:hidden"
+              data-testid="sidebar-mobile-open"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="shrink-0"
+                fill="none"
+                focusable="false"
+                height="18"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+                width="18"
+              >
+                <path
+                  d="M4 7h16"
+                />
+                <path
+                  d="M4 12h16"
+                />
+                <path
+                  d="M4 17h16"
+                />
+              </svg>
+            </button>
+            <button
+              aria-expanded="true"
+              aria-label="Collapse sidebar"
+              class="group relative hidden size-9 cursor-pointer items-center justify-center rounded-md border border-landing-outline-variant text-landing-ink hover:bg-landing-surface-low md:inline-flex"
+              data-testid="sidebar-collapse"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="shrink-0"
+                fill="none"
+                focusable="false"
+                height="18"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+                width="18"
+              >
+                <rect
+                  height="16"
+                  rx="2"
+                  width="18"
+                  x="3"
+                  y="4"
+                />
+                <path
+                  d="M9 4v16"
+                />
+              </svg>
+              <span
+                class="pointer-events-none absolute top-1/2 left-[calc(100%+0.55rem)] z-30 -translate-y-1/2 whitespace-nowrap rounded-md bg-landing-ink px-2 py-1 text-xs font-semibold text-white opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                role="tooltip"
+              >
+                Collapse sidebar
+              </span>
+            </button>
+            <p
+              class="m-0 hidden text-sm font-semibold text-landing-ink sm:block"
+            >
+              Customer lookup
+            </p>
+            <p
+              class="sr-only"
+            >
+              Customer lookup
+            </p>
+          </div>
+          <div
+            class="relative"
+            data-testid="account-menu"
+          >
+            <button
+              aria-controls="«r1»"
+              aria-expanded="false"
+              aria-haspopup="menu"
+              aria-label="Account menu"
+              class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-landing-outline-variant bg-landing-primary text-landing-on-primary hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-secondary"
+              data-testid="account-avatar"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="shrink-0"
+                fill="none"
+                focusable="false"
+                height="18"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+                width="18"
+              >
+                <circle
+                  cx="12"
+                  cy="8"
+                  r="3.5"
+                />
+                <path
+                  d="M5.5 19a6.5 6.5 0 0 1 13 0"
+                />
+              </svg>
+            </button>
+            <span
+              class="sr-only"
+            >
+              <span
+                class="inline-flex items-center rounded-full border border-border bg-bg px-2.5 py-0.5 text-xs font-semibold tracking-wider text-muted uppercase"
+                data-role="SUPPORT"
+                data-testid="role-badge"
+              >
+                Support
+              </span>
+            </span>
+          </div>
+        </header>
+        <main
+          class="min-w-0 flex-1 px-[clamp(1rem,3vw,2.5rem)] py-6"
+        >
+          <div>
+            content
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+</div>
+`;

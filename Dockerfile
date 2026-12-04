@@ -26,6 +26,8 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
+# Identifies images built from this Dockerfile (J2-T4 rejects foreign retags).
+LABEL com.devstitch.fintech-secure-saas="1"
 
 # Non-root user (J2-T4). npm/npx/corepack are not needed at runtime (CMD is `node server.js`);
 # removing them shrinks the attack surface and keeps their bundled deps out of the Trivy scan (F-18).
