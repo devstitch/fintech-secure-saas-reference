@@ -54,7 +54,7 @@
     "docker:test:down": "docker compose -f docker-compose.test.yml down -v"
   },
   "dependencies": {
-    "@prisma/client": "^6.16.1",
+    "@prisma/client": "^7.10.1",
     "argon2": "^0.41.1",
     "next": "^15.5.29",
     "otpauth": "^9.6.0",
