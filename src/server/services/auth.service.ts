@@ -89,6 +89,9 @@ export async function register(body: RegisterInput, meta: ReqMeta): Promise<void
       const user = await tx.user.create({
         data: { email: body.email, passwordHash, role: "CUSTOMER" },
       });
+      // A customer owns exactly one account (schema); without it checkout and billing 404.
+      // Registration collects no legal name, so it starts empty (Identity-NPI, never invented).
+      await tx.account.create({ data: { ownerUserId: user.id, legalName: "" } });
       await write(tx, {
         actorId: user.id,
         actorRole: "CUSTOMER",

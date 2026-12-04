@@ -148,7 +148,13 @@ export class FakeStripe {
     // Generic retrieve: GET /v1/<collection>/<id>
     if (method === "GET" && seg.length === 2 && seg[1] && !seg[1].includes("?")) {
       if (seg[0] === "events" && seg[1] === "") return [200, this.listEvents(query)];
-      return existing(seg[1]) ? [200, existing(seg[1])] : missing(seg[1]);
+      const obj = existing(seg[1]) as Record<string, unknown> | undefined;
+      if (!obj) return missing(seg[1]);
+      // Like the real API: an invoice's `payments` list is returned only when expanded.
+      if (obj.object === "invoice" && !(query["expand[]"] ?? query["expand[0]"] ?? []).includes("payments")) {
+        return [200, Object.fromEntries(Object.entries(obj).filter(([k]) => k !== "payments"))];
+      }
+      return [200, obj];
     }
     const now = Math.floor(Date.now() / 1000);
     switch (`${method} ${seg[0]}${seg[1] ? "/:id" : ""}${seg[2] ? "/" + seg[2] : ""}`) {

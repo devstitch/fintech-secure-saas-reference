@@ -4,6 +4,10 @@ dist/
 coverage/
 playwright-report/
 test-results/
+# Screenshot captures belong only under docs/qa/evidence (FH11 policy).
+screenshots/
+**/screenshots/
+!docs/qa/evidence/
 .env
 .env.*
 !.env.example
@@ -14,7 +18,11 @@ evidence-exports/
 
 # Private per-person prompt packs (kept outside the repo)
 *_Prompts.md
+SECURITY_AUDIT_PROMPT.md
 *.tsbuildinfo
 next-env.d.ts
 .next-build.lock
 .j1-boundary.lock
+
+# Local tool caches (checksum-verified downloads; never commit binaries)
+/tools/gitleaks/

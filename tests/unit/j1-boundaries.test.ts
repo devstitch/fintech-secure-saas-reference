@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { pathToFileURL } from "node:url";
+import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 
 const root = path.resolve(__dirname, "../..");
 const forbiddenComponent = path.join(root, "src/components/_j1_t2_forbidden.tsx");
@@ -9,16 +10,31 @@ const forbiddenClient = path.join(root, "src/components/_j1_t3_client.tsx");
 const pagePath = path.join(root, "src/app/page.tsx");
 const lockPath = path.join(root, ".j1-boundary.lock");
 
-const CANONICAL_PAGE = `// Placeholder home page from FJ1. The UI workstream (FH1/FH2) replaces it with the pricing shell.
-export default function HomePage() {
-  return (
-    <main>
-      <h1>FinTech Secure SaaS</h1>
-      <p>Stripe test mode only. Synthetic data only.</p>
-    </main>
-  );
+/**
+ * The real page as it was before this file ran (J1-T3 swaps in a probe). Never a hardcoded copy:
+ * a stale copy silently reverted page.tsx on every `npm test` (it dropped `await connection()`).
+ * If an interrupted run left a probe behind, fall back to the committed version.
+ */
+const ORIGINAL_PAGE = (() => {
+  const current = fs.readFileSync(pagePath, "utf8");
+  if (!current.includes("_j1_")) return current;
+  return execFileSync("git", ["show", "HEAD:src/app/page.tsx"], { cwd: root, encoding: "utf8" });
+})();
+
+type BuildTreeLock = {
+  acquireBuildTreeLock: (opts?: { label?: string; timeoutMs?: number }) => void;
+  releaseBuildTreeLock: () => void;
+};
+
+async function loadBuildTreeLock(): Promise<BuildTreeLock> {
+  return import(
+    pathToFileURL(path.join(root, "scripts/build-tree-lock.mjs")).href
+  ) as Promise<BuildTreeLock>;
 }
-`;
+
+/** Only release `.next-build.lock` when this process acquired it (never steal build-local's). */
+let heldBuildLock = false;
+let releaseBuildTreeLockFn: (() => void) | null = null;
 
 function removeIfExists(file: string) {
   if (fs.existsSync(file)) fs.unlinkSync(file);
@@ -28,9 +44,26 @@ function restoreTree() {
   removeIfExists(forbiddenComponent);
   removeIfExists(forbiddenClient);
   // Always put page.tsx back — J1-T3 rewrites it for the probe build.
-  fs.writeFileSync(pagePath, CANONICAL_PAGE, "utf8");
+  if (fs.readFileSync(pagePath, "utf8") !== ORIGINAL_PAGE) fs.writeFileSync(pagePath, ORIGINAL_PAGE, "utf8");
   removeIfExists(lockPath);
 }
+
+function releaseHeldBuildLock() {
+  if (!heldBuildLock) return;
+  heldBuildLock = false;
+  try {
+    releaseBuildTreeLockFn?.();
+  } catch {
+    /* ignore */
+  }
+  releaseBuildTreeLockFn = null;
+}
+
+// Crash / interrupt safety: scrub probes only. Do not unlink another process's build lock.
+process.on("exit", () => {
+  restoreTree();
+  releaseHeldBuildLock();
+});
 
 beforeEach(() => {
   restoreTree();
@@ -38,6 +71,12 @@ beforeEach(() => {
 
 afterEach(() => {
   restoreTree();
+  releaseHeldBuildLock();
+});
+
+afterAll(() => {
+  restoreTree();
+  releaseHeldBuildLock();
 });
 
 describe("J1 import boundary tooling", () => {
@@ -77,9 +116,15 @@ describe("J1 import boundary tooling", () => {
 
   it(
     'J1-T3 build fails if a Client Component imports a module containing import "server-only"',
-    () => {
-      // Serialize against parallel `npm run build` (prebuild waits on this lock).
-      fs.writeFileSync(lockPath, `${process.pid}\n`, "utf8");
+    async () => {
+      const { acquireBuildTreeLock, releaseBuildTreeLock } = await loadBuildTreeLock();
+
+      // Hold the same lock as build-local for the whole probe window, and signal
+      // clean-j1 / prebuild via .j1-boundary.lock.
+      acquireBuildTreeLock({ label: "j1-t3" });
+      heldBuildLock = true;
+      releaseBuildTreeLockFn = releaseBuildTreeLock;
+      fs.writeFileSync(lockPath, `${process.pid}\n${Date.now()}\n`, "utf8");
 
       let failed = false;
       let output = "";
@@ -119,6 +164,7 @@ describe("J1 import boundary tooling", () => {
         output = `${err.stdout ?? ""}${err.stderr ?? ""}${err.message ?? ""}`;
       } finally {
         restoreTree();
+        releaseHeldBuildLock();
       }
 
       expect(failed).toBe(true);

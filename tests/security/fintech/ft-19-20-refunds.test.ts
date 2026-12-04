@@ -161,6 +161,24 @@ describe("FT-19 / FT-20 refunds", () => {
     expect((await fx.prisma.refundRequest.findUniqueOrThrow({ where: { id: pending.id } })).note).toBe("NPI-CANARY-NAME");
   });
 
+  it("FJ12-T5b refund.updated and charge.refunded processed CONCURRENTLY → one status change, one refund_succeeded", async () => {
+    // Seen live: Stripe sends both events ~20 ms apart and two workers handled them at once.
+    for (let round = 0; round < 3; round++) {
+      const c = await paidInvoice(`fj12t5b${round}`);
+      const fin = await stepUpLogin(fx.users.finance1.email);
+      const req = await (await request(fin.cookie, c.account.id, c.invoice.id, 2_000)).json();
+      const { stripeRefundId } = await (await approve(fin.cookie, req.id)).json();
+      const refund = fake.get(stripeRefundId);
+      refund.status = "succeeded";
+      refund.charge = `ch_fj12t5b${round}`;
+      await postSignedEvent(stripeEvent("refund.updated", { id: stripeRefundId, object: "refund" }));
+      await postSignedEvent(stripeEvent("charge.refunded", { id: `ch_fj12t5b${round}`, object: "charge" }));
+      await Promise.all([processOnce({ maxEvents: 1 }), processOnce({ maxEvents: 1 })]);
+      await processOnce({ maxEvents: 20 });
+      expect(await fx.prisma.auditEvent.count({ where: { action: "refund_succeeded", resourceId: req.id } }), `round ${round}`).toBe(1);
+    }
+  });
+
   it("FJ12-T6 alert: more than 5 approvals by one approver in a day → one RefundAlert row; queue lists pending", async () => {
     const approverEmail = `fj12-alert-${randomUUID().slice(0, 8)}@sec.example.test`;
     const approver = (await ensureUser(fx.prisma, { email: approverEmail, role: "FINANCE" })).user;

@@ -50,6 +50,8 @@ describe("J8 authentication & sessions", () => {
     resetRateLimits();
     testStart = new Date();
     await prisma.session.deleteMany();
+    // Registration creates the customer's account too; remove it before its owner.
+    await prisma.account.deleteMany({ where: { owner: { email: { endsWith: "@j8.example.test" } } } });
     await prisma.user.deleteMany({ where: { email: { endsWith: "@j8.example.test" } } });
   });
 

@@ -18,6 +18,9 @@ import { clearSentMailForTests, drainOutbox, sentMailForTests } from "@/server/n
 import { processOnce } from "@/server/webhooks/processor";
 import { callRoute } from "../../helpers/call-route";
 import { findCardNumbers } from "../../helpers/card-scan";
+
+/** pino's epoch-ms `time` is ours (not input) and is Luhn-valid ~10% of the time; scan everything else. */
+const withoutTime = (lines: Array<Record<string, unknown>>) => lines.map((l) => Object.fromEntries(Object.entries(l).filter(([k]) => k !== "time")));
 import { FakeStripe } from "../../helpers/fake-stripe";
 import { linkedCustomer } from "../../helpers/billing-fixtures";
 import { postSignedEvent, stripeEvent } from "../../helpers/webhooks";
@@ -71,7 +74,7 @@ describe("FT-02 / FT-26 / FT-27 / FT-28 data exposure", () => {
       expect(await fx.prisma.user.count()).toBe(usersBefore);
       expect(await fx.prisma.refundRequest.count()).toBe(refundsBefore);
       expect(fake.writes()).toHaveLength(0);
-      const blob = JSON.stringify(lines);
+      const blob = JSON.stringify(withoutTime(lines));
       expect(blob).toContain("card_data_rejected");
       expect(findCardNumbers(blob)).toEqual([]);
       // Ordinary UUIDs, amounts and timestamps are not mistaken for cards.
@@ -112,7 +115,7 @@ describe("FT-02 / FT-26 / FT-27 / FT-28 data exposure", () => {
       for (const r of calls) if (r.status >= 400) errorBodies.push(await r.text());
 
       const scanned: Record<string, string> = {
-        logs: JSON.stringify(lines),
+        logs: JSON.stringify(withoutTime(lines)),
         errors: errorBodies.join("\n"),
         emails: JSON.stringify(sentMailForTests()),
         audit: JSON.stringify((await fx.prisma.auditEvent.findMany({ where: { at: { gte: new Date(Date.now() - 10 * 60_000) } }, select: { metadata: true } })).map((a) => a.metadata)),

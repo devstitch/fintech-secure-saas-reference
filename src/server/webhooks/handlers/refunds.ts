@@ -22,7 +22,10 @@ async function applyRefunds(refunds: Stripe.Refund[], inboxId: string, stripeEve
       }
       const target = refund.status === "succeeded" ? "SUCCEEDED" : refund.status === "failed" || refund.status === "canceled" ? "FAILED" : null;
       if (!target || req.status === target) continue;
-      await tx.refundRequest.update({ where: { id: req.id }, data: { status: target } });
+      // Conditional update: charge.refunded and refund.updated can be processed concurrently. The
+      // row lock makes the second transaction re-check the status and change (and audit) nothing.
+      const { count } = await tx.refundRequest.updateMany({ where: { id: req.id, status: { not: target } }, data: { status: target } });
+      if (count === 0) continue;
       await write(tx, {
         actorType: "stripe_webhook",
         action: target === "SUCCEEDED" ? "refund_succeeded" : "refund_failed",

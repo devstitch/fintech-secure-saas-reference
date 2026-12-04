@@ -95,6 +95,11 @@ export function checkWebhookRateLimit(ip: string): void {
   enforce(`webhook:ip:${ip}`, 600, MINUTE);
 }
 
+/** CSP violation reports (/csp-report): 120/min per source IP; unauthenticated browser reports. */
+export function checkCspReportRateLimit(ip: string): void {
+  enforce(`csp-report:ip:${ip}`, 120, MINUTE);
+}
+
 /** Default authenticated routes: 300/min per user. */
 export function checkDefaultRateLimit(userId: string): void {
   enforce(`default:user:${userId}`, 300, MINUTE);

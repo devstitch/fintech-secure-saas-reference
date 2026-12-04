@@ -89,7 +89,8 @@ export async function verifyMfaEnrollment(
       });
     });
     recordMfaFailure(user.id);
-    throw new UnauthenticatedError("Invalid MFA code");
+    // Validation (not 401): wrong TOTP during setup must not look like a signed-out session.
+    throw new ValidationFailedError([{ path: "code", issue: "invalid_mfa_code" }]);
   }
 
   await prisma.$transaction(async (tx) => {
