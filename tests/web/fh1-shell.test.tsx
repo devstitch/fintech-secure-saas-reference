@@ -98,6 +98,26 @@ const AREA_BY_ROLE: Record<AppRole, { path: string; loadLayout: () => Promise<Re
   },
 };
 
+/**
+ * React's useId values («r0», «ra», …) come from a process-wide counter, so they depend on which
+ * test files ran earlier in the same fork (CI has no Vitest order cache). Rewrite them to stable
+ * placeholders, consistently, so id/aria-* references still line up in the snapshot.
+ */
+function withStableReactIds(container: HTMLElement): HTMLElement {
+  const clone = container.cloneNode(true) as HTMLElement;
+  const ids = new Map<string, string>();
+  const stable = (raw: string) => raw.replace(/«r[0-9a-z]+»/g, (id) => {
+    if (!ids.has(id)) ids.set(id, `«id-${ids.size}»`);
+    return ids.get(id)!;
+  });
+  for (const el of [clone, ...Array.from(clone.querySelectorAll("*"))]) {
+    for (const attr of Array.from(el.attributes)) {
+      if (attr.value.includes("«r")) el.setAttribute(attr.name, stable(attr.value));
+    }
+  }
+  return clone;
+}
+
 const CANARIES = [
   "Ada Customer",
   "ada@example.test",
@@ -136,7 +156,7 @@ describe("FH1 shell, roles, navigation, layouts", () => {
       expect(container.querySelector(`a[href="${foreignPath}"]`)).toBeNull();
     }
 
-    expect(container).toMatchSnapshot();
+    expect(withStableReactIds(container)).toMatchSnapshot();
   });
 
   it("FH1-T2 (FT-23 UI) each role opening another role's area → Not Found, no foreign markup", async () => {

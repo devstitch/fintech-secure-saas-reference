@@ -6,3 +6,13 @@
 # "fj1-prod-placeholder-kyc-secret", which trips generic-api-key. It was never a credential; the
 # value was replaced with a low-entropy dummy in the next commit. Exact fingerprint only.
 e1d4a2de35d06d02ee48835f384c32ba93ec672c:tests/helpers/env-fixtures.ts:generic-api-key:59
+#
+# c0198a2 (FH11, FrontendDevelop) used short made-up canaries for the client-bundle leak test:
+# 12-character sk_live_/rk_live_ suffixes (real Stripe keys are far longer) and whsec_ followed by
+# the word "supersecretvalue". They were never credentials; 28421d7 replaced them with the all-x
+# dummies the gitleaks rules allow. Exact fingerprints only.
+c0198a2fff4b9f9566e96f0418655c87ef01d96c:tests/web/fh11-client-hardening.test.tsx:stripe-access-token:35
+c0198a2fff4b9f9566e96f0418655c87ef01d96c:tests/web/fh11-client-hardening.test.tsx:stripe-access-token:36
+c0198a2fff4b9f9566e96f0418655c87ef01d96c:tests/web/fh11-client-hardening.test.tsx:fintech-stripe-live-secret-key:35
+c0198a2fff4b9f9566e96f0418655c87ef01d96c:tests/web/fh11-client-hardening.test.tsx:fintech-stripe-live-secret-key:36
+c0198a2fff4b9f9566e96f0418655c87ef01d96c:tests/web/fh11-client-hardening.test.tsx:fintech-stripe-webhook-secret:37

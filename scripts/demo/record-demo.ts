@@ -345,7 +345,8 @@ async function customer() {
     if (await linkOptIn.isChecked().catch(() => false)) await linkOptIn.uncheck().catch(() => undefined);
   });
   await click(pay!.getByTestId("payment-form-submit-button"));
-  await page.waitForURL(new RegExp(`${BASE.replace(/[.:/]/g, "\\$&")}/billing/success`), { timeout: 90_000 });
+  const appOrigin = new URL(BASE).origin;
+  await page.waitForURL((u) => u.origin === appOrigin && u.pathname === "/billing/success", { timeout: 90_000 });
   await chip("Customer · Dana");
   await beat("success", () => drawOverlay());
   await beat("successActive", async () => {

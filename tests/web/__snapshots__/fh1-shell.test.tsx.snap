@@ -500,7 +500,7 @@ exports[`FH1 shell, roles, navigation, layouts > FH1-T1 navigation per role (ADM
             data-testid="account-menu"
           >
             <button
-              aria-controls="«r3»"
+              aria-controls="«id-0»"
               aria-expanded="false"
               aria-haspopup="menu"
               aria-label="Account menu"
@@ -906,7 +906,7 @@ exports[`FH1 shell, roles, navigation, layouts > FH1-T1 navigation per role (CUS
             data-testid="account-menu"
           >
             <button
-              aria-controls="«r0»"
+              aria-controls="«id-0»"
               aria-expanded="false"
               aria-haspopup="menu"
               aria-label="Account menu"
@@ -1335,7 +1335,7 @@ exports[`FH1 shell, roles, navigation, layouts > FH1-T1 navigation per role (FIN
             data-testid="account-menu"
           >
             <button
-              aria-controls="«r2»"
+              aria-controls="«id-0»"
               aria-expanded="false"
               aria-haspopup="menu"
               aria-label="Account menu"
@@ -1672,7 +1672,7 @@ exports[`FH1 shell, roles, navigation, layouts > FH1-T1 navigation per role (SUP
             data-testid="account-menu"
           >
             <button
-              aria-controls="«r1»"
+              aria-controls="«id-0»"
               aria-expanded="false"
               aria-haspopup="menu"
               aria-label="Account menu"
