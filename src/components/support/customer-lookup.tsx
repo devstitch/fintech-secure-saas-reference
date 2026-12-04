@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { ApiRequestError, apiJson } from "@/client/api";
 import type { SupportLookupRow } from "@/shared/types/support";
+import { legalNameOrPlaceholder } from "@/lib/legal-name";
 
 type SearchMode = "email" | "accountId";
 
@@ -122,7 +123,7 @@ export function CustomerLookup() {
                     className="font-semibold text-focus no-underline hover:underline"
                     href={`/support/customers/${row.accountId}`}
                   >
-                    {row.legalName}
+                    {legalNameOrPlaceholder(row.legalName)}
                   </a>
                   <p className="m-0 mt-1 text-sm text-muted">
                     {row.maskedEmail} · {row.entitlement}

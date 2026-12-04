@@ -6,6 +6,7 @@ import { SupportCancelDialog } from "@/components/support/support-cancel-dialog"
 import { TroubleshootingPanel } from "@/components/support/troubleshooting-panel";
 import { formatDisplayDate } from "@/lib/format-date";
 import type { SupportCustomerView } from "@/shared/types/support";
+import { legalNameOrPlaceholder } from "@/lib/legal-name";
 
 function brandLabel(brand: string): string {
   if (!brand) return "Card";
@@ -38,7 +39,7 @@ export function SupportCustomerDetail({ customer }: { customer: SupportCustomerV
           <div>
             <dt className="text-muted">Name</dt>
             <dd className="m-0 font-semibold" data-testid="support-legal-name">
-              {customer.legalName}
+              {legalNameOrPlaceholder(customer.legalName)}
             </dd>
           </div>
           <div>

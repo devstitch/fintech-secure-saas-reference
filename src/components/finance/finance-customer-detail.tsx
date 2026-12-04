@@ -7,6 +7,7 @@ import { CancelNowDialog } from "@/components/finance/cancel-now-dialog";
 import { formatDisplayDate, formatExpMonthYear } from "@/lib/format-date";
 import { formatCents } from "@/lib/money";
 import type { FinanceCustomerView, FinanceRefundRequestRow } from "@/shared/types/finance";
+import { legalNameOrPlaceholder } from "@/lib/legal-name";
 
 function formatAddress(address: FinanceCustomerView["billingAddress"]): string {
   if (!address || typeof address !== "object") return "—";
@@ -67,7 +68,7 @@ export function FinanceCustomerDetail({ customer }: { customer: FinanceCustomerV
         <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-muted">Name</dt>
-            <dd className="m-0 font-semibold">{customer.legalName}</dd>
+            <dd className="m-0 font-semibold">{legalNameOrPlaceholder(customer.legalName)}</dd>
           </div>
           <div>
             <dt className="text-muted">Email</dt>

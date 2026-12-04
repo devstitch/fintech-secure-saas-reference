@@ -15,6 +15,9 @@ import { emailEffect, queueEffect } from "@/server/notifications/outbox";
 import { getStripe, type Stripe } from "@/server/payments/stripe-client";
 import { ctxFor, markProcessed, type Handler } from "./common";
 
+/** `invoice.payments` (the payment intent we refund against) is only returned when expanded. */
+const INVOICE_EXPAND = { expand: ["payments"] };
+
 type Tx = Prisma.TransactionClient;
 const idOf = (v: string | { id: string } | null | undefined) => (typeof v === "string" ? v : (v?.id ?? null));
 
@@ -101,7 +104,7 @@ function subscriptionIdOf(inv: Stripe.Invoice): string | null {
 /** invoice.paid → record; state follows the current subscription (ACTIVE again after a failure). */
 export const handleInvoicePaid: Handler = async (event, now) => {
   const stripe = getStripe();
-  const inv = await stripe.invoices.retrieve(event.objectId);
+  const inv = await stripe.invoices.retrieve(event.objectId, INVOICE_EXPAND);
   const subId = subscriptionIdOf(inv);
   const fetchedAt = new Date();
   const sub = subId ? await stripe.subscriptions.retrieve(subId) : null;
@@ -123,7 +126,7 @@ export const handleInvoicePaid: Handler = async (event, now) => {
 /** invoice.payment_failed → failure code (Stripe code only), GRACE (graceUntil set once), one email. */
 export const handleInvoicePaymentFailed: Handler = async (event, now) => {
   const stripe = getStripe();
-  const inv = await stripe.invoices.retrieve(event.objectId);
+  const inv = await stripe.invoices.retrieve(event.objectId, INVOICE_EXPAND);
   const piId = idOf(inv.payments?.data?.[0]?.payment?.payment_intent as string | null);
   const pi = piId ? await stripe.paymentIntents.retrieve(piId) : null;
   const failureCode = pi?.last_payment_error?.code ?? "payment_failed";
@@ -144,7 +147,7 @@ export const handleInvoicePaymentFailed: Handler = async (event, now) => {
 
 /** invoice.payment_action_required → ask the customer to authenticate on Stripe's hosted page. */
 export const handleInvoiceActionRequired: Handler = async (event, now) => {
-  const inv = await getStripe().invoices.retrieve(event.objectId);
+  const inv = await getStripe().invoices.retrieve(event.objectId, INVOICE_EXPAND);
   const ctx = ctxFor(event, now);
   await prisma.$transaction(async (tx) => {
     const account = await lockAccountByCustomer(tx, idOf(inv.customer as string)!);

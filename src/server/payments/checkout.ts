@@ -36,7 +36,8 @@ export async function createCheckoutSession(user: SessionUser, planId: string, n
   let customerId = account.stripeCustomerId;
   if (!customerId) {
     const customer = await stripe.customers.create(
-      { email: account.owner.email, name: account.legalName, metadata: { accountId: account.id } },
+      // Self-registered customers have no legal name yet; Stripe rejects an empty `name`.
+      { email: account.owner.email, ...(account.legalName ? { name: account.legalName } : {}), metadata: { accountId: account.id } },
       { idempotencyKey: `customer:${account.id}` },
     );
     // Only set if still empty (a concurrent request may have stored the same customer).

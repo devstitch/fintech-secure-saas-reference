@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { ApiRequestError, apiJson } from "@/client/api";
 import { formatDisplayDate } from "@/lib/format-date";
 import { KYC_DECISION_REASONS } from "@/shared/schemas/kyc";
+import { legalNameOrPlaceholder } from "@/lib/legal-name";
 
 type ReviewRow = {
   id: string;
@@ -81,7 +82,7 @@ export function KycReviewQueue({ initialReviews }: { initialReviews: ReviewRow[]
               data-testid="kyc-review-row"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="m-0 font-semibold">{row.legalName}</p>
+                <p className="m-0 font-semibold">{legalNameOrPlaceholder(row.legalName)}</p>
                 <p className="m-0 text-sm text-muted">{formatDisplayDate(row.createdAt)}</p>
               </div>
               <p className="mt-1 mb-0 text-sm text-muted">

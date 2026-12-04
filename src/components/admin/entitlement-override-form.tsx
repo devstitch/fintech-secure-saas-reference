@@ -5,6 +5,7 @@ import { ApiRequestError, apiJson } from "@/client/api";
 import { dangerousActionHeaders } from "@/client/errors";
 import { ManualOverrideBadge } from "@/components/admin/manual-override-badge";
 import { DangerousActionDialog } from "@/components/security/dangerous-action-dialog";
+import { legalNameOrPlaceholder } from "@/lib/legal-name";
 type EntitlementOverrideFormProps = {
   /** Pass only AdminAccountPage fields — never finance DTOs (FH11). */
   accountId: string;
@@ -103,7 +104,7 @@ export function EntitlementOverrideForm({
         <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-muted">Name</dt>
-            <dd className="m-0 font-semibold">{legalName}</dd>
+            <dd className="m-0 font-semibold">{legalNameOrPlaceholder(legalName)}</dd>
           </div>
           <div>
             <dt className="text-muted">Email</dt>
