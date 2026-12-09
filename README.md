@@ -1,5 +1,7 @@
 # FinTech Secure SaaS — Payments, Subscriptions & Financial-Data Reference
 
+https://github.com/user-attachments/assets/bfa908ae-59ea-4116-b361-12705e466af9
+
 > **A learning reference implementation, not a certified or production-ready system.**
 > Stripe **test mode** only. All data is synthetic. Nothing here is legal, compliance or audit advice.
 
